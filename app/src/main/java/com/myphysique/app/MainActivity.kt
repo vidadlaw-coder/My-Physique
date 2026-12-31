@@ -367,6 +367,53 @@ fun MyPhysiqueApp() {
        }
       }
      }
+     else -> {
+      Text("مطالعه روزانه و آمادگی آزمون وکالت",color=Green,fontSize=16.sp,fontWeight=FontWeight.Bold)
+      val todaysBook = starterBooks[(Calendar.getInstance().get(Calendar.DAY_OF_YEAR)-1)%starterBooks.size]
+      Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(16.dp)) {
+       Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+        Text("کتاب امروز: ${todaysBook.title}",color=Green,fontSize=19.sp,fontWeight=FontWeight.Bold)
+        Text("${todaysBook.author} · ${todaysBook.category} · ${todaysBook.pages}",color=Muted,fontSize=12.sp)
+        Text(todaysBook.note,color=Color.White,fontSize=13.sp)
+        Text("PDF فقط از ناشر یا منبع قانونی؛ آثار دارای حق نشر را بدون مجوز در اپ توزیع نمی‌کنیم.",color=Muted,fontSize=11.sp)
+        Button(onClick={selectedBook=todaysBook}) { Text("جزئیات کتاب") }
+       }
+      }
+      Text("کتاب‌های کوتاه پیشنهادی",fontSize=18.sp,fontWeight=FontWeight.Bold)
+      LazyColumn(Modifier.heightIn(max=300.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+       items(starterBooks) { book ->
+        Card(onClick={selectedBook=book},colors=CardDefaults.cardColors(containerColor=SurfaceDark)) {
+         Column(Modifier.fillMaxWidth().padding(10.dp)) {
+          Text(book.title,color=Green,fontWeight=FontWeight.Bold)
+          Text("${book.author} · ${book.pages}",color=Muted,fontSize=11.sp)
+         }
+        }
+       }
+      }
+      Text("آمادگی آزمون وکالت ۱۴۰۶",fontSize=20.sp,fontWeight=FontWeight.Bold,color=Green)
+      Text("نقشه راه مقدماتی است؛ دفترچه رسمی ۱۴۰۶ ملاک نهایی منابع و ضرایب خواهد بود. کانون و مرکز وکلا را نباید یکی فرض کرد.",color=Muted,fontSize=12.sp)
+      Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+       FilterChip(selected=examTarget=="کانون وکلای دادگستری",onClick={examTarget="کانون وکلای دادگستری";prefs.edit().putString("exam_target",examTarget).apply()},label={Text("کانون")})
+       FilterChip(selected=examTarget=="مرکز وکلای قوه قضاییه",onClick={examTarget="مرکز وکلای قوه قضاییه";prefs.edit().putString("exam_target",examTarget).apply()},label={Text("مرکز وکلا")})
+      }
+      Text("الگوی مطالعه هر نوبت ۷۵ دقیقه: ۱۰ دقیقه بازیابی، ۲۰ دقیقه درسنامه، ۲۰ دقیقه متن قانون، ۲۰ دقیقه تست و ۵ دقیقه ثبت خطا.",color=Color.White,fontSize=12.sp)
+      examSubjects.forEach { subject ->
+       Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(14.dp)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+         Text(subject.name,color=Green,fontWeight=FontWeight.Bold)
+         Text(subject.priority,color=Muted,fontSize=11.sp)
+         Detail("سرفصل‌های پیگیری",subject.focus)
+         Detail("روش مطالعه",subject.method)
+         Detail("کتاب و منبع پیشنهادی",subject.books)
+        }
+       }
+      }
+      Detail("مرحله ۱ · پایه‌سازی","۸ تا ۱۰ هفته: حقوق مدنی و آیین دادرسی مدنی؛ درسنامه، مواد قانونی و تست هر مبحث.")
+      Detail("مرحله ۲ · تکمیل دروس","۱۰ تا ۱۲ هفته: تجارت، جزا و آیین دادرسی کیفری؛ مرور هفتگی و تست تجمعی.")
+      Detail("مرحله ۳ · دروس اختصاصی آزمون","حقوق اساسی و سپس اصول فقه/متون فقه برای کانون یا حقوق ثبت/متون فقه برای مرکز، طبق دفترچه.")
+      Detail("مرحله ۴ · جمع‌بندی","۶ هفته پایانی: آزمون جامع زمان‌دار، تحلیل گزینه‌ها، دفترچه خطا و مرور فاصله‌دار.")
+      Text("کتاب‌های مرجع، پیشنهاد آموزشی‌اند نه منبع رسمی. منبع رسمی، قوانین و آرای وحدت رویه مندرج در دفترچه همان سال است.",color=Muted,fontSize=12.sp)
+     }
     }
    }
   }
