@@ -177,6 +177,8 @@ fun MyPhysiqueApp() {
  var arm by remember { mutableStateOf(prefs.getString("arm", "") ?: "") }
  var chest by remember { mutableStateOf(prefs.getString("chest", "") ?: "") }
  var waist by remember { mutableStateOf(prefs.getString("waist", "") ?: "") }
+ var goalWeight by remember { mutableStateOf(prefs.getString("goal_weight", "70") ?: "70") }
+ var weeklyHistory by remember { mutableStateOf(prefs.getStringSet("weekly_history", emptySet())?.toSet() ?: emptySet()) }
 
  LaunchedEffect(sessionRunning, sessionSeconds) {
   if (sessionRunning && sessionSeconds > 0) { delay(1000); sessionSeconds -= 1 }
@@ -324,14 +326,53 @@ fun MyPhysiqueApp() {
       }
      }
      2 -> {
-      Text("اندازه‌ها را با واحد ثابت ثبت کن و هر ۲ تا ۴ هفته مقایسه کن.",color=Muted,fontSize=13.sp)
-      Spacer(Modifier.height(14.dp))
+      val currentWeight = weight.replace(",",".").toFloatOrNull()
+      val targetWeight = goalWeight.replace(",",".").toFloatOrNull()
+      val startWeight = 60f
+      val progress = if(currentWeight!=null && targetWeight!=null && targetWeight>startWeight) ((currentWeight-startWeight)/(targetWeight-startWeight)).coerceIn(0f,1f) else 0f
+      Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(20.dp)) {
+       Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+        Text("مسیر رسیدن به هدف",color=Green,fontSize=18.sp,fontWeight=FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+         Column { Text("وزن فعلی",color=Muted,fontSize=11.sp);Text(currentWeight?.let{"%.1f kg".format(it)} ?: "ثبت نشده",fontSize=21.sp,fontWeight=FontWeight.Bold) }
+         Column(horizontalAlignment=Alignment.End) { Text("هدف وزنی",color=Muted,fontSize=11.sp);Text(targetWeight?.let{"%.1f kg".format(it)} ?: "—",fontSize=21.sp,fontWeight=FontWeight.Bold,color=Green) }
+        }
+        LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth().height(9.dp),color=Green,trackColor=Color(0xFF354238))
+        Text("\${(progress*100).toInt()}٪ از مسیر وزنی ثبت‌شده · مبنا: ۶۰ کیلوگرم",color=Muted,fontSize=11.sp)
+        Text("این درصد فقط فاصله وزنی را نشان می‌دهد، نه درصد عضله‌سازی یا کیفیت ترکیب بدن.",color=Muted,fontSize=11.sp)
+       }
+      }
+      Text("هدف وزنی خودت را تنظیم کن",color=Green,fontWeight=FontWeight.Bold)
+      MetricField("وزن هدف (کیلوگرم)",goalWeight) { goalWeight=it;prefs.edit().putString("goal_weight",it).apply() }
+      Text("اندازه‌گیری هفتگی",color=Green,fontSize=18.sp,fontWeight=FontWeight.Bold)
+      Text("هر هفته در شرایط مشابه اندازه بگیر: صبح، پس از سرویس بهداشتی و پیش از غذا. برای دورها متر را در محل ثابت نگه دار.",color=Muted,fontSize=12.sp)
       MetricField("وزن (کیلوگرم)",weight) { weight=it;prefs.edit().putString("weight",it).apply() }
       MetricField("دور بازو (سانتی‌متر)",arm) { arm=it;prefs.edit().putString("arm",it).apply() }
       MetricField("دور سینه (سانتی‌متر)",chest) { chest=it;prefs.edit().putString("chest",it).apply() }
       MetricField("دور کمر (سانتی‌متر)",waist) { waist=it;prefs.edit().putString("waist",it).apply() }
-      Spacer(Modifier.height(12.dp))
-      Text("اندازه‌ها، تیک تمرین‌ها، روتین روزانه، برنامه مطالعه و صفحات کتاب روی همین دستگاه ذخیره می‌شوند؛ حذف داده‌های اپ یا حذف برنامه می‌تواند آن‌ها را پاک کند.",color=Muted,fontSize=12.sp)
+      Button(onClick={
+       if(weight.isNotBlank()) {
+        val snapshot="$dateKey|$weight|$arm|$chest|$waist"
+        weeklyHistory=weeklyHistory.filterNot{it.substringBefore("|")==dateKey}.toSet()+snapshot
+        prefs.edit().putStringSet("weekly_history",weeklyHistory).apply()
+       }
+      },modifier=Modifier.fillMaxWidth(),enabled=weight.replace(",",".").toFloatOrNull()!=null) { Text("ثبت گزارش این هفته") }
+      Text("سوابق ثبت‌شده",color=Green,fontSize=18.sp,fontWeight=FontWeight.Bold)
+      if(weeklyHistory.isEmpty()) {
+       Text("هنوز گزارشی ثبت نکردی. بعد از اولین ثبت هفتگی، روند تغییرات اینجا نمایش داده می‌شود.",color=Muted,fontSize=12.sp)
+      } else {
+       weeklyHistory.sortedByDescending{it.substringBefore("|")}.take(12).forEach { row ->
+        val parts=row.split("|")
+        if(parts.size>=5) Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(12.dp)) {
+         Column(Modifier.fillMaxWidth().padding(11.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+          Text("هفته \${parts[0]}",color=Green,fontWeight=FontWeight.Bold)
+          Text("وزن: \${parts[1]} kg  ·  بازو: \${parts[2].ifBlank{"—"}} cm  ·  سینه: \${parts[3].ifBlank{"—"}} cm  ·  کمر: \${parts[4].ifBlank{"—"}} cm",color=Color.White,fontSize=11.sp)
+         }
+        }
+       }
+      }
+      Spacer(Modifier.height(8.dp))
+      Text("اندازه‌ها و سوابق روی همین دستگاه ذخیره می‌شوند؛ حذف داده‌های اپ یا حذف برنامه می‌تواند آن‌ها را پاک کند.",color=Muted,fontSize=12.sp)
      }
      3 -> {
       val routineDay = when(today) {
