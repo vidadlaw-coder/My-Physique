@@ -105,7 +105,10 @@ class MainActivity : ComponentActivity() {
 fun MyPhysiqueApp() {
  val context = LocalContext.current
  val prefs = remember { context.getSharedPreferences("my_physique", 0) }
- var tab by remember { mutableIntStateOf(0) }\n var selectedBook by remember { mutableStateOf<BookItem?>(null) }\n var bookPages by remember { mutableStateOf(prefs.getString("book_pages_today", "20") ?: "20") }\n var examTarget by remember { mutableStateOf(prefs.getString("exam_target", "کانون وکلای دادگستری") ?: "کانون وکلای دادگستری") }
+ var tab by remember { mutableIntStateOf(0) }
+ var selectedBook by remember { mutableStateOf<BookItem?>(null) }
+ var bookPages by remember { mutableStateOf(prefs.getString("book_pages_today", "20") ?: "20") }
+ var examTarget by remember { mutableStateOf(prefs.getString("exam_target", "کانون وکلای دادگستری") ?: "کانون وکلای دادگستری") }
  val dateKey = remember { val cal=Calendar.getInstance(); "${cal.get(Calendar.YEAR)}_${cal.get(Calendar.DAY_OF_YEAR)}" }
  var routineDone by remember { mutableStateOf(prefs.getStringSet("routine_done_$dateKey", emptySet())?.toSet() ?: emptySet()) }
  val today = remember { Calendar.getInstance().get(Calendar.DAY_OF_WEEK) }
@@ -153,7 +156,8 @@ fun MyPhysiqueApp() {
     NavigationBarItem(selected=tab==1,onClick={tab=1},icon={Icon(Icons.Default.Timer,null)},label={Text("استراحت")})
     NavigationBarItem(selected=tab==2,onClick={tab=2},icon={Icon(Icons.Default.ShowChart,null)},label={Text("پیشرفت")})
     NavigationBarItem(selected=tab==3,onClick={tab=3},icon={Icon(Icons.Default.DateRange,null)},label={Text("روتین")})
-    NavigationBarItem(selected=tab==4,onClick={tab=4},icon={Icon(Icons.Default.Restaurant,null)},label={Text("غذا")})\n    NavigationBarItem(selected=tab==5,onClick={tab=5},icon={Icon(Icons.Default.MenuBook,null)},label={Text("مطالعه")})
+    NavigationBarItem(selected=tab==4,onClick={tab=4},icon={Icon(Icons.Default.Restaurant,null)},label={Text("غذا")})
+    NavigationBarItem(selected=tab==5,onClick={tab=5},icon={Icon(Icons.Default.MenuBook,null)},label={Text("مطالعه")})
    }
   }) { padding ->
    Column(Modifier.fillMaxSize().padding(padding).padding(horizontal=18.dp)) {
@@ -299,7 +303,8 @@ fun MyPhysiqueApp() {
        RoutineBlock("۱۱:۳۰ تا ۱۲:۰۰","آماده‌شدن و کارهای شخصی","آب خوردن و آماده‌سازی برای تمرین."),
        RoutineBlock("۱۲:۰۰ تا ۱۳:۰۰",if(workoutToday) "تمرین قدرتی" else "ریکاوری و تحرک سبک",if(workoutToday) "جلسه برنامه‌ریزی‌شده امروز را در بخش تمرین اجرا کن." else "پیاده‌روی سبک، کشش ملایم یا استراحت؛ تمرین جبرانی سنگین نگذار."),
        RoutineBlock("۱۳:۰۰ تا ۱۳:۳۰","دوش و ریکاوری","آرام‌سازی و تعویض لباس."),
-       RoutineBlock("۱۳:۳۰ تا ۱۴:۱۵","مطالعه آزمون وکالت","۴۵ دقیقه مطالعه عمیق یک مبحث مشخص؛ طبق نقشه راه بخش مطالعه."),\n       RoutineBlock("۱۴:۱۵ تا ۱۴:۴۵","کتاب غیردرسی روز","۲۰ تا ۳۰ دقیقه مطالعه رمان یا کتاب غیرداستانی؛ هدف اولیه روزانه ۲۰ صفحه است."),
+       RoutineBlock("۱۳:۳۰ تا ۱۴:۱۵","مطالعه آزمون وکالت","۴۵ دقیقه مطالعه عمیق یک مبحث مشخص؛ طبق نقشه راه بخش مطالعه."),
+       RoutineBlock("۱۴:۱۵ تا ۱۴:۴۵","کتاب غیردرسی روز","۲۰ تا ۳۰ دقیقه مطالعه رمان یا کتاب غیرداستانی؛ هدف اولیه روزانه ۲۰ صفحه است."),
        RoutineBlock("۱۴:۴۵ تا ۱۵:۱۵","ناهار","وعده اصلی پیش از شروع شیفت."),
        RoutineBlock("۱۵:۱۵ تا ۱۵:۴۵","انیمه یا فیلم","۳۰ دقیقه زمان تفریح؛ با آلارم تمامش کن."),
        RoutineBlock("۱۵:۴۵ تا ۱۶:۰۰","آماده‌شدن برای کار","آماده‌سازی و شروع به‌موقع شیفت."),
@@ -331,7 +336,8 @@ fun MyPhysiqueApp() {
         }
        }
       }
-     else -> {
+     }
+     4 -> {
       Text("اقتصادی، ساده و مناسب افزایش وزن تدریجی",color=Green,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
       Text("اصل برنامه: شام را دو سهم درست کن؛ سهم دوم، ناهار فرداست. غذا را در ظرف دربسته سریع خنک کن و در یخچال بگذار؛ پیش از خوردن کاملاً داغش کن.",color=Muted,fontSize=12.sp)
       Spacer(Modifier.height(8.dp))
@@ -364,7 +370,10 @@ fun MyPhysiqueApp() {
     }
    }
   }
-  selectedBook?.let { book ->\n   AlertDialog(onDismissRequest={selectedBook=null},title={Text(book.title)},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text(book.author);Text(book.category+" · "+book.pages);Text(book.note);Text("درصد یا تعداد صفحات مطالعه را می‌توانی در این بخش ثبت کنی.")}},confirmButton={TextButton(onClick={selectedBook=null}){Text("بستن")}})\n  }\n  selectedExercise?.let { exercise ->
+  selectedBook?.let { book ->
+   AlertDialog(onDismissRequest={selectedBook=null},title={Text(book.title)},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text(book.author);Text(book.category+" · "+book.pages);Text(book.note);Text("درصد یا تعداد صفحات مطالعه را می‌توانی در این بخش ثبت کنی.")}},confirmButton={TextButton(onClick={selectedBook=null}){Text("بستن")}})
+  }
+  selectedExercise?.let { exercise ->
    AlertDialog(
     onDismissRequest={selectedExercise=null},
     title={Text(exercise.name,fontWeight=FontWeight.Bold)},
