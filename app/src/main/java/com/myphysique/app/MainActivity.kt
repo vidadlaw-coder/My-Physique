@@ -161,12 +161,12 @@ fun MyPhysiqueApp() {
   else -> 0
  }
  var day by remember { mutableIntStateOf(scheduledDay) }
- var sessionActive by remember { mutableStateOf(false) }
- var sessionStage by remember { mutableIntStateOf(0) }
- var sessionIndex by remember { mutableIntStateOf(0) }
- var exerciseIndex by remember { mutableIntStateOf(0) }
- var setIndex by remember { mutableIntStateOf(1) }
- var sessionSeconds by remember { mutableIntStateOf(0) }
+ var sessionActive by remember { mutableStateOf(prefs.getBoolean("session_active", false)) }
+ var sessionStage by remember { mutableIntStateOf(prefs.getInt("session_stage", 0)) }
+ var sessionIndex by remember { mutableIntStateOf(prefs.getInt("session_index", 0)) }
+ var exerciseIndex by remember { mutableIntStateOf(prefs.getInt("exercise_index", 0)) }
+ var setIndex by remember { mutableIntStateOf(prefs.getInt("set_index", 1)) }
+ var sessionSeconds by remember { mutableIntStateOf(prefs.getInt("session_seconds", 0)) }
  var sessionRunning by remember { mutableStateOf(false) }
  var sessionResting by remember { mutableStateOf(false) }
  var checked by remember { mutableStateOf(prefs.getStringSet("checked", emptySet())?.toSet() ?: emptySet()) }
@@ -181,6 +181,16 @@ fun MyPhysiqueApp() {
  LaunchedEffect(sessionRunning, sessionSeconds) {
   if (sessionRunning && sessionSeconds > 0) { delay(1000); sessionSeconds -= 1 }
   else if (sessionSeconds == 0) { sessionRunning = false; if(sessionResting) sessionResting=false }
+ }
+ LaunchedEffect(sessionActive, sessionStage, sessionIndex, exerciseIndex, setIndex, sessionSeconds) {
+  prefs.edit()
+   .putBoolean("session_active", sessionActive)
+   .putInt("session_stage", sessionStage)
+   .putInt("session_index", sessionIndex)
+   .putInt("exercise_index", exerciseIndex)
+   .putInt("set_index", setIndex)
+   .putInt("session_seconds", sessionSeconds)
+   .apply()
  }
 
  LaunchedEffect(running, seconds) {
