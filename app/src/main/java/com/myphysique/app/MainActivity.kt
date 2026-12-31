@@ -25,10 +25,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
-private val Background = Color(0xFF101411)
-private val SurfaceDark = Color(0xFF1B241E)
-private val Green = Color(0xFF6FA36B)
-private val Muted = Color(0xFFAAB5AC)
+private val Background = Color(0xFF070D09)
+private val SurfaceDark = Color(0xFF111A14)
+private val Green = Color(0xFF72D94B)
+private val Muted = Color(0xFFA9B5AA)
+private val SurfaceRaised = Color(0xFF1A241D)
 
 data class RoutineBlock(val time: String, val title: String, val detail: String = "")
 data class MealDay(val day: String, val breakfast: String, val lunch: String, val dinner: String, val snack: String)
@@ -203,21 +204,59 @@ fun MyPhysiqueApp() {
  }
  MaterialTheme(colorScheme = darkColorScheme(primary=Green, background=Background, surface=SurfaceDark, onBackground=Color.White, onSurface=Color.White)) {
   Scaffold(containerColor=Background, bottomBar={
-   NavigationBar(containerColor=SurfaceDark) {
-    NavigationBarItem(selected=tab==0,onClick={tab=0},icon={Icon(Icons.Default.FitnessCenter,null)},label={Text("تمرین")})
-    NavigationBarItem(selected=tab==1,onClick={tab=1},icon={Icon(Icons.Default.Timer,null)},label={Text("استراحت")})
-    NavigationBarItem(selected=tab==2,onClick={tab=2},icon={Icon(Icons.Default.ShowChart,null)},label={Text("پیشرفت")})
-    NavigationBarItem(selected=tab==3,onClick={tab=3},icon={Icon(Icons.Default.DateRange,null)},label={Text("روتین")})
-    NavigationBarItem(selected=tab==4,onClick={tab=4},icon={Icon(Icons.Default.Restaurant,null)},label={Text("غذا")})
-    NavigationBarItem(selected=tab==5,onClick={tab=5},icon={Icon(Icons.Default.MenuBook,null)},label={Text("مطالعه")})
+   NavigationBar(containerColor=Color(0xFF0D1510), contentColor=Color.White) {
+    NavigationBarItem(selected=tab==6,onClick={tab=6},icon={Icon(Icons.Default.Home,null)},label={Text("خانه")},colors=NavigationBarItemDefaults.colors(selectedIconColor=Green,selectedTextColor=Green,indicatorColor=Color(0xFF203322)))
+    NavigationBarItem(selected=tab==2,onClick={tab=2},icon={Icon(Icons.Default.ShowChart,null)},label={Text("پیشرفت")},colors=NavigationBarItemDefaults.colors(selectedIconColor=Green,selectedTextColor=Green,indicatorColor=Color(0xFF203322)))
+    NavigationBarItem(selected=tab==0,onClick={tab=0},icon={Icon(Icons.Default.FitnessCenter,null)},label={Text("تمرین")},colors=NavigationBarItemDefaults.colors(selectedIconColor=Green,selectedTextColor=Green,indicatorColor=Color(0xFF203322)))
+    NavigationBarItem(selected=tab==5,onClick={tab=5},icon={Icon(Icons.Default.MenuBook,null)},label={Text("مطالعه")},colors=NavigationBarItemDefaults.colors(selectedIconColor=Green,selectedTextColor=Green,indicatorColor=Color(0xFF203322)))
    }
   }) { padding ->
    Column(Modifier.fillMaxSize().padding(padding).padding(horizontal=18.dp)) {
     Spacer(Modifier.height(18.dp))
-    Text("MY PHYSIQUE",color=Green,fontSize=13.sp,fontWeight=FontWeight.Bold,letterSpacing=3.sp)
-    Text(when(tab){0->"برنامه تمرینی";1->"زمان استراحت";2->"اندازه‌گیری پیشرفت";3->"برنامه روزانه";4->"برنامه غذایی هفتگی";else->"کتابخانه و آمادگی وکالت"},fontSize=27.sp,fontWeight=FontWeight.Bold)
+    Text("AURA",color=Green,fontSize=15.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=4.sp)
+    Text(when(tab){0->"تمرین امروز";1->"زمان استراحت";2->"پیشرفت بدن";3->"برنامه روزانه";4->"تغذیه و برنامه غذایی";5->"کتابخانه و مطالعه";else->"داشبورد روزانه"},fontSize=27.sp,fontWeight=FontWeight.Bold)
     Spacer(Modifier.height(16.dp))
     when(tab) {
+     6 -> {
+      val currentWeight = weight.ifBlank { "۶۰" }
+      val doneCount = routineDone.size
+      Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(20.dp)) {
+       Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Text("سلام! به AURA خوش اومدی",color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)
+        Text("هر روز یک قدم به نسخه قوی‌تر خودت نزدیک‌تر شو.",color=Muted,fontSize=13.sp)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+         Column(Modifier.weight(1f)) { Text("وزن فعلی",color=Muted,fontSize=12.sp); Text("${currentWeight} kg",color=Green,fontSize=22.sp,fontWeight=FontWeight.Bold) }
+         Column(Modifier.weight(1f)) { Text("هدف وزنی",color=Muted,fontSize=12.sp); Text("${goalWeight} kg",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold) }
+        }
+        LinearProgressIndicator(progress={if(weight.toFloatOrNull()!=null && goalWeight.toFloatOrNull()!=null && goalWeight.toFloat()>0f) (weight.toFloat()/goalWeight.toFloat()).coerceIn(0f,1f) else 0f},modifier=Modifier.fillMaxWidth(),color=Green,trackColor=Color(0xFF29342B))
+       }
+      }
+      Text("برنامه امروز",color=Color.White,fontSize=19.sp,fontWeight=FontWeight.Bold)
+      Card(colors=CardDefaults.cardColors(containerColor=SurfaceRaised),shape=RoundedCornerShape(18.dp)) {
+       Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        Icon(Icons.Default.FitnessCenter,null,tint=Green,modifier=Modifier.size(34.dp))
+        Column(Modifier.weight(1f)) { Text(if(scheduledDay>=0) "جلسه تمرینی امروز" else "ریکاوری و فعالیت سبک",color=Color.White,fontWeight=FontWeight.Bold); Text(if(scheduledDay>=0) "تمرین ${plans[scheduledDay].first}" else "کشش سبک و پیاده‌روی",color=Muted,fontSize=12.sp) }
+        Button(onClick={tab=0},colors=ButtonDefaults.buttonColors(containerColor=Green,contentColor=Color(0xFF071007))) { Text("شروع") }
+       }
+      }
+      Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+       Card(Modifier.weight(1f),colors=CardDefaults.cardColors(containerColor=SurfaceRaised),shape=RoundedCornerShape(16.dp),onClick={tab=3}) {
+        Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) { Icon(Icons.Default.CalendarMonth,null,tint=Green); Text("روتین روزانه",fontWeight=FontWeight.Bold); Text("${doneCount} فعالیت انجام‌شده",color=Muted,fontSize=11.sp) }
+       }
+       Card(Modifier.weight(1f),colors=CardDefaults.cardColors(containerColor=SurfaceRaised),shape=RoundedCornerShape(16.dp),onClick={tab=4}) {
+        Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) { Icon(Icons.Default.Restaurant,null,tint=Green); Text("تغذیه",fontWeight=FontWeight.Bold); Text("برنامه غذایی اقتصادی",color=Muted,fontSize=11.sp) }
+       }
+      }
+      Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth()) {
+       Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.MenuBook,null,tint=Green); Spacer(Modifier.width(8.dp)); Text("مطالعه روزانه",fontWeight=FontWeight.Bold,color=Color.White) }
+        Text("مطالعه کوتاه و پیوسته، بهتر از برنامه سنگین و ناپایدار است.",color=Muted,fontSize=12.sp)
+        OutlinedButton(onClick={tab=5},modifier=Modifier.fillMaxWidth()) { Text("رفتن به کتابخانه") }
+       }
+      }
+      Text("پیشرفتت را ثبت کن",color=Color.White,fontWeight=FontWeight.Bold,fontSize=18.sp)
+      Button(onClick={tab=2},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Green,contentColor=Color(0xFF071007))) { Icon(Icons.Default.ShowChart,null); Spacer(Modifier.width(8.dp)); Text("مشاهده پیشرفت بدن") }
+     }
      0 -> {
       if(sessionActive) {
        val exercises = plans[day].second
