@@ -1,5 +1,7 @@
 package com.myphysique.app
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,11 +29,35 @@ private val SurfaceDark = Color(0xFF1B241E)
 private val Green = Color(0xFF6FA36B)
 private val Muted = Color(0xFFAAB5AC)
 
-data class Exercise(val name: String, val sets: String, val reps: String, val note: String = "")
+data class Exercise(
+    val name: String, val sets: String, val reps: String,
+    val note: String = "", val muscles: String, val level: String,
+    val setup: String, val steps: String, val breathing: String,
+    val errors: String, val alternative: String
+)
+
 private val plans = listOf(
- "روز اول · سینه و بازو" to listOf(Exercise("شنا معمولی","3","8–15"), Exercise("شنا دست جمع","3","6–12","برای پشت بازو؛ در صورت سختی روی زانو"), Exercise("شنا پای بالا","3","6–12"), Exercise("جلو بازو ایزومتریک با حوله","3","20–30 ثانیه"), Exercise("پلانک","3","30–45 ثانیه")),
- "روز دوم · پا و میان‌تنه" to listOf(Exercise("اسکوات","4","12–20"), Exercise("لانج معکوس","3","10 هر پا"), Exercise("پل باسن","3","15–20"), Exercise("ساق پا ایستاده","4","15–25"), Exercise("ددباگ","3","10 هر سمت")),
- "روز سوم · شانه و کل بدن" to listOf(Exercise("پایک پوش‌آپ","3","6–12"), Exercise("شنا معمولی با مکث","3","8–12"), Exercise("اسکوات مکث‌دار","3","12–15"), Exercise("سوپرمن","3","12–15"), Exercise("ساید پلانک","3","20–30 ثانیه هر سمت"))
+ "روز اول · سینه و بازو" to listOf(
+  Exercise("شنا معمولی","3","8–15",muscles="سینه، پشت‌بازو، بخش جلویی شانه و میان‌تنه",level="مبتدی تا متوسط",setup="کف دست‌ها کمی بازتر از عرض شانه و زیر خط سینه؛ بدن از سر تا پاشنه در یک خط.",steps="۱) شکم و باسن را منقبض کن. ۲) آرنج‌ها را حدود ۳۰ تا ۴۵ درجه از تنه دور کن و سینه را کنترل‌شده پایین ببر. ۳) پیش از افتادن لگن، زمین را فشار بده و بالا بیا.",breathing="هنگام پایین رفتن دم؛ هنگام فشار دادن زمین و بالا آمدن بازدم.",errors="افتادن یا بالا رفتن لگن، باز شدن بیش از حد آرنج‌ها، نیمه‌کاره رفتن دامنه و جلو بردن سر.",alternative="شنا روی زانو یا شنا با دست روی سطح بلند و محکم."),
+  Exercise("شنا دست جمع","3","6–12","برای پشت‌بازو؛ در صورت سختی روی زانو",muscles="پشت‌بازو، سینه و جلوی شانه",level="متوسط",setup="دست‌ها نزدیک‌تر از عرض شانه؛ فاصله را آن‌قدر کم نکن که مچ یا شانه درد بگیرد.",steps="۱) بدن را صاف نگه دار. ۲) آرنج‌ها را نزدیک‌تر به پهلو خم کن. ۳) سینه را پایین ببر و با فشار کف دست‌ها برگرد.",breathing="پایین رفتن دم؛ بالا آمدن بازدم.",errors="چسباندن اجباری دست‌ها، باز شدن آرنج‌ها، افتادن کمر یا کوتاه کردن دامنه.",alternative="شنا دست جمع روی زانو یا شنا دست جمع با تکیه دست روی میز ثابت."),
+  Exercise("شنا پای بالا","3","6–12",muscles="بخش بالایی سینه، جلوی شانه و پشت‌بازو",level="متوسط تا پیشرفته",setup="پاها روی سطح محکم و کوتاه؛ دست‌ها روی زمین و بدن یک خط.",steps="۱) شکم را سفت کن. ۲) سینه را بین دست‌ها پایین ببر. ۳) بدون قوس دادن کمر به بالا برگرد.",breathing="پایین رفتن دم؛ بالا آمدن بازدم.",errors="استفاده از ارتفاع زیاد، قوس کمر، پایین بردن سر به‌جای سینه و باز شدن آرنج‌ها.",alternative="شنا معمولی یا شنا با دست روی سطح بلند."),
+  Exercise("جلو بازو ایزومتریک با حوله","3","20–30 ثانیه",muscles="جلو بازو و عضلات خم‌کننده آرنج",level="مبتدی",setup="وسط حوله را زیر یک پا قرار بده و دو سر آن را با دست بگیر؛ آرنج کنار تنه.",steps="۱) آرنج را حدود ۹۰ درجه نگه دار. ۲) با دست به بالا بکش و با پا مقاومت ایجاد کن. ۳) بدون حرکت مفصل، فشار یکنواخت حفظ کن؛ سپس سمت دیگر.",breathing="آرام و پیوسته نفس بکش؛ نفس را حبس نکن.",errors="تاب دادن تنه، بالا انداختن شانه، حرکت دادن آرنج و فشار ناگهانی.",alternative="خم‌کردن آرنج با مقاومت دست مخالف؛ شدت را تدریجی تنظیم کن."),
+  Exercise("پلانک","3","30–45 ثانیه",muscles="عضلات عمقی شکم، راست‌کننده‌های ستون فقرات و شانه",level="مبتدی",setup="ساعدها زیر شانه و پنجه پا روی زمین؛ بدن در خط مستقیم.",steps="۱) شکم و باسن را منقبض کن. ۲) لگن را هم‌سطح نگه دار. ۳) با تنفس طبیعی وضعیت را حفظ کن.",breathing="تنفس آرام و پیوسته؛ حبس نفس ممنوع.",errors="افتادن لگن، بالا بردن بیش از حد باسن و حبس نفس.",alternative="پلانک روی زانو یا با تکیه ساعد روی سطح بلند.")
+ ),
+ "روز دوم · پا و میان‌تنه" to listOf(
+  Exercise("اسکوات","4","12–20",muscles="چهارسر ران، باسن و میان‌تنه",level="مبتدی",setup="پاها تقریباً به عرض شانه و پنجه‌ها کمی رو به بیرون.",steps="۱) لگن را عقب و پایین ببر. ۲) زانوها هم‌جهت پنجه‌ها حرکت کنند. ۳) تا دامنه بدون درد پایین برو و از تمام کف پا بلند شو.",breathing="پایین رفتن دم؛ بالا آمدن بازدم.",errors="بلند شدن پاشنه، جمع شدن زانوها به داخل و گرد شدن کنترل‌نشده کمر.",alternative="نشستن و بلند شدن از صندلی محکم یا اسکوات نیمه."),
+  Exercise("لانج معکوس","3","10 هر پا",muscles="چهارسر ران، باسن و تثبیت‌کننده‌های لگن",level="مبتدی تا متوسط",setup="صاف بایست و پاها به عرض لگن باشند؛ در صورت نیاز کنار دیوار بایست.",steps="۱) یک پا را عقب بگذار. ۲) هر دو زانو را خم کن و تنه را متعادل نگه دار. ۳) با پای جلو به حالت شروع برگرد و سمت را عوض کن.",breathing="پایین رفتن دم؛ برگشت بازدم.",errors="قدم خیلی باریک، افتادن تنه، چرخش لگن و بی‌ثباتی زانوی جلو.",alternative="اسپلیت اسکوات با گرفتن تکیه‌گاه یا لانج با دامنه کوتاه."),
+  Exercise("پل باسن","3","15–20",muscles="باسن، همسترینگ و عضلات تثبیت‌کننده تنه",level="مبتدی",setup="به پشت بخواب، زانوها خم و کف پا نزدیک باسن روی زمین.",steps="۱) شکم را ملایم سفت کن. ۲) پاشنه‌ها را فشار بده و لگن را بالا بیاور. ۳) بالای حرکت باسن را منقبض کن و آرام پایین بیا.",breathing="بالا آمدن بازدم؛ پایین رفتن دم.",errors="بیش‌ازحد قوس دادن کمر، فشار از پنجه‌ها و بالا بردن سریع لگن.",alternative="پل باسن با دامنه کوتاه‌تر؛ بعداً نوع تک‌پا در صورت تسلط."),
+  Exercise("ساق پا ایستاده","4","15–25",muscles="دوقلو و نعلی ساق",level="مبتدی",setup="صاف بایست و برای تعادل به دیوار تکیه بده.",steps="۱) پاشنه‌ها را آرام بالا ببر. ۲) یک مکث کوتاه در بالا داشته باش. ۳) پاشنه را کنترل‌شده پایین بیاور.",breathing="هنگام بالا رفتن بازدم؛ پایین آمدن دم.",errors="جهش و ضربه، دامنه کوتاه و انتقال وزن به لبه بیرونی پا.",alternative="ساق پا نشسته یا اجرای تک‌پا با تکیه‌گاه."),
+  Exercise("ددباگ","3","10 هر سمت",muscles="عضلات عمقی شکم و تثبیت‌کننده‌های ستون فقرات",level="مبتدی",setup="به پشت بخواب؛ دست‌ها بالا، زانوها و لگن حدود ۹۰ درجه.",steps="۱) کمر را در وضعیت طبیعی و کنترل‌شده نگه دار. ۲) دست و پای مخالف را آهسته دور کن. ۳) پیش از جدا شدن کمر از کنترل، برگرد و سمت را عوض کن.",breathing="با دور شدن دست و پا بازدم؛ برگشت دم.",errors="تند انجام دادن، قوس زیاد کمر و پایین بردن اندام بیش از توان کنترل.",alternative="فقط حرکت پا یا فقط حرکت دست؛ سپس ترکیب مخالف.")
+ ),
+ "روز سوم · شانه و کل بدن" to listOf(
+  Exercise("پایک پوش‌آپ","3","6–12",muscles="شانه، پشت‌بازو و بخش بالایی سینه",level="متوسط",setup="از وضعیت V وارونه شروع کن؛ باسن بالا و دست‌ها کمی بازتر از شانه.",steps="۱) سر را بین دست‌ها و رو به جلو-پایین هدایت کن. ۲) آرنج‌ها را کنترل‌شده خم کن. ۳) زمین را فشار بده و به وضعیت شروع برگرد.",breathing="پایین رفتن دم؛ فشار و بالا آمدن بازدم.",errors="تبدیل حرکت به شنا معمولی، باز شدن زیاد آرنج و فشار دردناک روی گردن.",alternative="پایک پوش‌آپ با دست روی سطح بلند یا دامنه کوتاه."),
+  Exercise("شنا معمولی با مکث","3","8–12",muscles="سینه، پشت‌بازو، جلوی شانه و میان‌تنه",level="متوسط",setup="وضعیت شنا؛ بدن صاف و شکم منقبض.",steps="۱) سه ثانیه پایین برو. ۲) یک ثانیه نزدیک پایین مکث کن. ۳) با کنترل بالا بیا.",breathing="پایین رفتن دم؛ هنگام بالا آمدن بازدم.",errors="شل شدن بدن در مکث، افتادن لگن و رها کردن ناگهانی بدن.",alternative="شنا معمولی با مکث کوتاه‌تر یا شنا روی زانو."),
+  Exercise("اسکوات مکث‌دار","3","12–15",muscles="چهارسر ران، باسن و میان‌تنه",level="مبتدی تا متوسط",setup="پاها به عرض شانه؛ پنجه‌ها کمی بیرون.",steps="۱) کنترل‌شده پایین برو. ۲) در پایین‌ترین دامنه قابل‌کنترل ۲ ثانیه مکث کن. ۳) با فشار تمام کف پا بلند شو.",breathing="پایین رفتن دم؛ بالا آمدن بازدم.",errors="جمع شدن زانوها، بلند شدن پاشنه و افتادن تنه.",alternative="اسکوات معمولی یا نشستن و بلند شدن از صندلی."),
+  Exercise("سوپرمن","3","12–15",muscles="راست‌کننده‌های ستون فقرات، باسن و پشت شانه",level="مبتدی",setup="روی شکم بخواب، دست‌ها جلو و گردن در امتداد ستون فقرات.",steps="۱) دست‌ها و پاها را کمی از زمین جدا کن. ۲) بدون فشار به کمر مکث کوتاه کن. ۳) آرام پایین بیاور.",breathing="هنگام بلند کردن بازدم؛ پایین آوردن دم.",errors="بالا بردن بیش‌ازحد اندام‌ها، فشار به گردن و نگه داشتن طولانی با درد کمر.",alternative="بالا بردن فقط دست‌ها یا فقط پاها؛ یا حرکت bird-dog."),
+  Exercise("ساید پلانک","3","20–30 ثانیه هر سمت",muscles="مورب شکمی، تثبیت‌کننده‌های لگن و شانه",level="مبتدی تا متوسط",setup="روی پهلو؛ آرنج زیر شانه و پاها روی هم یا یکی جلوتر.",steps="۱) لگن را از زمین بلند کن. ۲) شانه، لگن و پاها را در یک خط نگه دار. ۳) تنفس طبیعی داشته باش و سمت را عوض کن.",breathing="آرام و پیوسته نفس بکش.",errors="افتادن لگن، چرخیدن تنه و قرار گرفتن آرنج دور از شانه.",alternative="ساید پلانک با زانوهای خم و تکیه روی زانو.")
+ )
 )
 
 class MainActivity : ComponentActivity() {
@@ -47,6 +73,7 @@ fun MyPhysiqueApp() {
  var checked by remember { mutableStateOf(prefs.getStringSet("checked", emptySet())?.toSet() ?: emptySet()) }
  var seconds by remember { mutableIntStateOf(0) }
  var running by remember { mutableStateOf(false) }
+ var selectedExercise by remember { mutableStateOf<Exercise?>(null) }
  var weight by remember { mutableStateOf(prefs.getString("weight", "") ?: "") }
  var arm by remember { mutableStateOf(prefs.getString("arm", "") ?: "") }
  var chest by remember { mutableStateOf(prefs.getString("chest", "") ?: "") }
@@ -70,26 +97,27 @@ fun MyPhysiqueApp() {
     Spacer(Modifier.height(16.dp))
     when(tab) {
      0 -> {
-      Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { plans.forEachIndexed { index,item -> FilterChip(selected=day==index,onClick={day=index},label={Text("روز \${index+1}")}) } }
+      Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { plans.forEachIndexed { index,_ -> FilterChip(selected=day==index,onClick={day=index},label={Text("روز ${index+1}")}) } }
       Spacer(Modifier.height(10.dp))
       Text(plans[day].first,color=Green,fontWeight=FontWeight.SemiBold,fontSize=18.sp)
       Text("قبل از شروع ۵ تا ۸ دقیقه گرم کن؛ بین ست‌ها ۶۰ تا ۱۲۰ ثانیه استراحت کن.",color=Muted,fontSize=12.sp)
       Spacer(Modifier.height(10.dp))
       LazyColumn(verticalArrangement=Arrangement.spacedBy(9.dp)) {
        items(plans[day].second) { exercise ->
-        val key = "$day:\${exercise.name}"
-        Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(16.dp)) {
+        val key = "$day:${exercise.name}"
+        Card(onClick={selectedExercise=exercise},colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(16.dp)) {
          Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically) {
           Checkbox(checked=key in checked,onCheckedChange={ value -> checked=if(value) checked+key else checked-key; prefs.edit().putStringSet("checked",checked).apply() })
           Column(Modifier.weight(1f)) {
            Text(exercise.name,fontWeight=FontWeight.SemiBold)
-           Text("\${exercise.sets} ست  ·  \${exercise.reps}",color=Green,fontSize=12.sp)
-           if(exercise.note.isNotBlank()) Text(exercise.note,color=Muted,fontSize=11.sp)
+           Text("${exercise.sets} ست  ·  ${exercise.reps}",color=Green,fontSize=12.sp)
+           Text("آموزش و نکات اجرا  ←",color=Muted,fontSize=11.sp)
           }
+          Icon(Icons.Default.Info,contentDescription="جزئیات حرکت",tint=Green)
          }
         }
        }
-       item { Text("تمرین را با کنترل و دامنه حرکتی مناسب انجام بده؛ اگر درد تیز داشتی متوقف شو.",color=Muted,fontSize=12.sp); Spacer(Modifier.height(12.dp)) }
+       item { Text("هر حرکت را کنترل‌شده اجرا کن. درد تیز یا غیرعادی علامت توقف است.",color=Muted,fontSize=12.sp); Spacer(Modifier.height(12.dp)) }
       }
      }
      1 -> {
@@ -98,7 +126,7 @@ fun MyPhysiqueApp() {
        Column(Modifier.fillMaxWidth().padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally) {
         Text("زمان باقی‌مانده",color=Muted)
         Text("%02d:%02d".format(seconds/60,seconds%60),fontSize=54.sp,fontWeight=FontWeight.Bold,color=Green)
-        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf(30,60,90,120).forEach { value -> OutlinedButton(onClick={seconds=value;running=false}) { Text("\${value}s") } } }
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf(30,60,90,120).forEach { value -> OutlinedButton(onClick={seconds=value;running=false}) { Text("${value}s") } } }
         Spacer(Modifier.height(12.dp))
         Button(onClick={if(seconds==0) seconds=60;running=!running}) { Text(if(running) "توقف" else "شروع") }
         TextButton(onClick={running=false;seconds=0}) { Text("بازنشانی") }
@@ -118,6 +146,42 @@ fun MyPhysiqueApp() {
     }
    }
   }
+  selectedExercise?.let { exercise ->
+   AlertDialog(
+    onDismissRequest={selectedExercise=null},
+    title={Text(exercise.name,fontWeight=FontWeight.Bold)},
+    text={
+     Column(Modifier.heightIn(max=480.dp)) {
+      LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+       item { Detail("عضلات هدف",exercise.muscles) }
+       item { Detail("سطح",exercise.level) }
+       item { Detail("وضعیت شروع",exercise.setup) }
+       item { Detail("روش اجرا",exercise.steps) }
+       item { Detail("تنفس",exercise.breathing) }
+       item { Detail("اشتباهات رایج",exercise.errors) }
+       item { Detail("جایگزین ساده‌تر / تغییر حرکت",exercise.alternative) }
+       item { Text("نمای کلی حرکت",color=Green,fontWeight=FontWeight.Bold) }
+       item { Text("وضعیت شروع  →  اجرای کنترل‌شده  →  بازگشت آرام",color=Muted) }
+      }
+     }
+    },
+    confirmButton={
+     TextButton(onClick={
+      val query=Uri.encode("${exercise.name} exercise proper form tutorial")
+      context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.youtube.com/results?search_query=$query")))
+     }) { Text("جست‌وجوی ویدئوی آموزشی") }
+    },
+    dismissButton={TextButton(onClick={selectedExercise=null}) { Text("بستن") }}
+   )
+  }
+ }
+}
+
+@Composable
+private fun Detail(title:String,value:String) {
+ Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
+  Text(title,color=Green,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+  Text(value,color=Color.White,fontSize=13.sp)
  }
 }
 
