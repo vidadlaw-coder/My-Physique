@@ -143,7 +143,7 @@ class MainActivity : ComponentActivity() {
 fun MyPhysiqueApp() {
  val context = LocalContext.current
  val prefs = remember { context.getSharedPreferences("my_physique", 0) }
- var tab by remember { mutableIntStateOf(0) }
+ var tab by remember { mutableIntStateOf(6) }
  var selectedBook by remember { mutableStateOf<BookItem?>(null) }
  var bookPages by remember { mutableStateOf(prefs.getString("book_pages_today", "20") ?: "20") }
  var examTarget by remember { mutableStateOf(prefs.getString("exam_target", "کانون وکلای دادگستری") ?: "کانون وکلای دادگستری") }
@@ -240,10 +240,10 @@ fun MyPhysiqueApp() {
        }
       }
       Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-       Card(Modifier.weight(1f),colors=CardDefaults.cardColors(containerColor=SurfaceRaised),shape=RoundedCornerShape(16.dp),onClick={tab=3}) {
+       Card(onClick={tab=3},modifier=Modifier.weight(1f),colors=CardDefaults.cardColors(containerColor=SurfaceRaised),shape=RoundedCornerShape(16.dp)) {
         Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) { Icon(Icons.Default.CalendarMonth,null,tint=Green); Text("روتین روزانه",fontWeight=FontWeight.Bold); Text("${doneCount} فعالیت انجام‌شده",color=Muted,fontSize=11.sp) }
        }
-       Card(Modifier.weight(1f),colors=CardDefaults.cardColors(containerColor=SurfaceRaised),shape=RoundedCornerShape(16.dp),onClick={tab=4}) {
+       Card(onClick={tab=4},modifier=Modifier.weight(1f),colors=CardDefaults.cardColors(containerColor=SurfaceRaised),shape=RoundedCornerShape(16.dp)) {
         Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) { Icon(Icons.Default.Restaurant,null,tint=Green); Text("تغذیه",fontWeight=FontWeight.Bold); Text("برنامه غذایی اقتصادی",color=Muted,fontSize=11.sp) }
        }
       }
