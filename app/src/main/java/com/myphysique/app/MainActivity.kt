@@ -32,8 +32,11 @@ private val Muted = Color(0xFFAAB5AC)
 
 data class RoutineBlock(val time: String, val title: String, val detail: String = "")
 data class MealDay(val day: String, val breakfast: String, val lunch: String, val dinner: String, val snack: String)
-data class BookItem(val title: String, val author: String, val category: String, val pages: String, val note: String, val publicDomain: Boolean = false)
+data class BookItem(val title: String, val author: String, val category: String, val pages: String, val note: String, val publicDomain: Boolean = false, val pdfUrl: String? = null)
 private val starterBooks = listOf(
+ BookItem("گلستان سعدی","سعدی شیرازی","ادبیات کلاسیک فارسی","۲۰۴ صفحه","نسخه اسکن‌شدهٔ فارسی با وضعیت مالکیت عمومی در ویکی‌انبار؛ PDF از منبع اصلی باز می‌شود.",true,"https://upload.wikimedia.org/wikipedia/commons/7/70/GolestaneSadi.pdf"),
+ BookItem("مثنوی معنوی","مولانا جلال‌الدین بلخی","ادبیات و عرفان","۶۵۰ صفحه","نسخهٔ قدیمی فارسی معرفی‌شده در ویکی‌انبار به‌عنوان مالکیت عمومی؛ حجم فایل بالاست.",true,"https://commons.wikimedia.org/wiki/Special:Redirect/file/MasnaviManavi.pdf"),
+ BookItem("شاهنامه · دیباچه ژول مول","فردوسی","حماسه و تاریخ ادبیات","۱۷۰ صفحه","نسخهٔ اسکن‌شدهٔ دیباچه؛ نسخهٔ تصحیح ژول مول. فایل PDF از ویکی‌انبار باز می‌شود.",true,"https://commons.wikimedia.org/wiki/Special:Redirect/file/Shahnameh-Jules_Mohl-00.pdf"),
  BookItem("پیرمرد و دریا","ارنست همینگوی","رمان کوتاه","حدود ۱۰۰ صفحه","داستانی موجز درباره پایداری و شکست؛ نسخه ترجمه را با کیفیت ادبی بسنج."),
  BookItem("مرگ ایوان ایلیچ","لئو تولستوی","ادبیات و فلسفه","حدود ۱۰۰ صفحه","روایت کوتاه درباره زندگی، مرگ و ارزش‌های واقعی."),
  BookItem("مسخ","فرانتس کافکا","رمان کوتاه","حدود ۸۰ صفحه","برای تأمل درباره بیگانگی، خانواده و جامعه."),
@@ -557,6 +560,8 @@ fun MyPhysiqueApp() {
      Text(book.author);Text(book.category+" · "+book.pages);Text(book.note)
      OutlinedTextField(value=bookProgress,onValueChange={bookProgress=it;prefs.edit().putString("book_progress_"+book.title,it).apply()},label={Text("صفحات خوانده‌شده")},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number))
      Text("پیشرفت این کتاب روی دستگاه ذخیره می‌شود.",color=Muted,fontSize=11.sp)
+     if(book.pdfUrl!=null) Button(onClick={context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(book.pdfUrl)))},modifier=Modifier.fillMaxWidth()) { Text("بازکردن فایل PDF کتاب") }
+     else Text("برای این عنوان هنوز فایل رایگانِ دارای مجوز پیدا نشده؛ نسخهٔ ترجمه‌شده را از ناشر یا فروشگاه قانونی تهیه کن.",color=Muted,fontSize=11.sp)
     }
    },confirmButton={TextButton(onClick={selectedBook=null}){Text("ذخیره و بستن")}})
   }
