@@ -77,6 +77,11 @@ fun MyPhysiqueApp() {
   Calendar.WEDNESDAY -> 2
   else -> -1
  }
+ val nextPlanDay = when (today) {
+  Calendar.SUNDAY -> 1
+  Calendar.TUESDAY -> 2
+  else -> 0
+ }
  var day by remember { mutableIntStateOf(scheduledDay) }
  var checked by remember { mutableStateOf(prefs.getStringSet("checked", emptySet())?.toSet() ?: emptySet()) }
  var seconds by remember { mutableIntStateOf(0) }
