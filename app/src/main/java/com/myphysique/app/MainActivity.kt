@@ -45,6 +45,40 @@ private val starterBooks = listOf(
  BookItem("گفتار در روش","رنه دکارت","فلسفه و تفکر","حدود ۱۰۰ صفحه","تمرین شک روشمند و استدلال؛ مطالعه آهسته لازم دارد.", true),
  BookItem("درباره آزادی","جان استوارت میل","فلسفه سیاسی","حدود ۱۵۰ صفحه","برای فهم آزادی فردی و حدود مداخله قدرت.")
 )
+data class StudyWeek(val focus:String)
+private val studyWeeks = listOf(
+ StudyWeek("مدنی: اشخاص، اهلیت، حجر و اقامتگاه"),
+ StudyWeek("مدنی: اموال، مالکیت و حقوق عینی"),
+ StudyWeek("مدنی: شرایط صحت معاملات و تشکیل عقد"),
+ StudyWeek("مدنی: قصد، رضا، اکراه و اشتباه"),
+ StudyWeek("مدنی: شروط ضمن عقد و آثار قرارداد"),
+ StudyWeek("مدنی: سقوط تعهدات و مسئولیت مدنی"),
+ StudyWeek("مدنی: بیع، خیارات و تسلیم"),
+ StudyWeek("مدنی: اجاره، صلح، هبه، قرض و ودیعه"),
+ StudyWeek("مدنی: وکالت، جعاله، شرکت، مضاربه و رهن"),
+ StudyWeek("مدنی: خانواده، نکاح، طلاق، ارث و وصیت"),
+ StudyWeek("آیین دادرسی مدنی: صلاحیت و مراجع قضایی"),
+ StudyWeek("آیین دادرسی مدنی: دادخواست، بهای خواسته و ابلاغ"),
+ StudyWeek("آیین دادرسی مدنی: ایرادات و تأمین خواسته"),
+ StudyWeek("آیین دادرسی مدنی: ادله اثبات و اسناد"),
+ StudyWeek("آیین دادرسی مدنی: جریان دادرسی، رأی و قرار"),
+ StudyWeek("آیین دادرسی مدنی: طرق شکایت از آرا"),
+ StudyWeek("آیین دادرسی مدنی: اجرای احکام و داوری"),
+ StudyWeek("تجارت: تاجر، اعمال تجاری و شرکت سهامی"),
+ StudyWeek("تجارت: انواع شرکت‌ها، انحلال و تصفیه"),
+ StudyWeek("تجارت: برات، سفته، چک و مسئولیت‌ها"),
+ StudyWeek("تجارت: توقف و ورشکستگی"),
+ StudyWeek("جزای عمومی: قانونی بودن، قلمرو و عناصر جرم"),
+ StudyWeek("جزای عمومی: سوءنیت و موانع مسئولیت"),
+ StudyWeek("جزای عمومی: شروع، مشارکت، معاونت، تعدد و تکرار"),
+ StudyWeek("جزای اختصاصی: جرایم علیه اشخاص و اموال"),
+ StudyWeek("آیین دادرسی کیفری: صلاحیت، ضابطان و تعقیب"),
+ StudyWeek("آیین دادرسی کیفری: تحقیقات، حقوق متهم و قرارها"),
+ StudyWeek("آیین دادرسی کیفری: محاکمه، اعتراض و اجرای احکام"),
+ StudyWeek("حقوق اساسی و متون فقه: اصول، نهادها و متن‌خوانی"),
+ StudyWeek("دروس اختصاصی مسیر آزمون و جمع‌بندی جامع")
+)
+
 data class ExamSubject(val name:String,val priority:String,val focus:String,val method:String,val books:String)
 private val examSubjects = listOf(
  ExamSubject("حقوق مدنی","اولویت بسیار بالا · ضریب ۳ در چرخه‌های اخیر","اشخاص، اموال، قواعد عمومی قراردادها، تعهدات، مسئولیت مدنی، عقود معین، خانواده، ارث و وصیت؛ همراه قوانین خاصِ دفترچه همان سال.","ابتدا درسنامه یک مبحث؛ سپس مواد قانونی همان مبحث؛ بعد تست طبقه‌بندی‌شده و تحلیل تک‌تک گزینه‌ها؛ در پایان مرور فاصله‌دار.","قانون مدنی و قوانین خاص اعلامی؛ یک درسنامه جامع معتبر (برای نمونه آثار آموزشی کاتوزیان یا مجموعه‌های آزمونی معتبر)؛ یک بانک تست پاسخ‌تشریحی."),
@@ -109,6 +143,9 @@ fun MyPhysiqueApp() {
  var selectedBook by remember { mutableStateOf<BookItem?>(null) }
  var bookPages by remember { mutableStateOf(prefs.getString("book_pages_today", "20") ?: "20") }
  var examTarget by remember { mutableStateOf(prefs.getString("exam_target", "کانون وکلای دادگستری") ?: "کانون وکلای دادگستری") }
+ var studyWeek by remember { mutableIntStateOf(prefs.getInt("study_week", 1).coerceIn(1, studyWeeks.size)) }
+ var studyDone by remember { mutableStateOf(prefs.getStringSet("study_done", emptySet())?.toSet() ?: emptySet()) }
+ var bookProgress by remember { mutableStateOf("0") }
  val dateKey = remember { val cal=Calendar.getInstance(); "${cal.get(Calendar.YEAR)}_${cal.get(Calendar.DAY_OF_YEAR)}" }
  var routineDone by remember { mutableStateOf(prefs.getStringSet("routine_done_$dateKey", emptySet())?.toSet() ?: emptySet()) }
  val today = remember { Calendar.getInstance().get(Calendar.DAY_OF_WEEK) }
@@ -284,7 +321,7 @@ fun MyPhysiqueApp() {
       MetricField("دور سینه (سانتی‌متر)",chest) { chest=it;prefs.edit().putString("chest",it).apply() }
       MetricField("دور کمر (سانتی‌متر)",waist) { waist=it;prefs.edit().putString("waist",it).apply() }
       Spacer(Modifier.height(12.dp))
-      Text("اطلاعات فقط روی همین دستگاه ذخیره می‌شود.",color=Muted,fontSize=12.sp)
+      Text("اندازه‌ها، تیک تمرین‌ها، روتین روزانه، برنامه مطالعه و صفحات کتاب روی همین دستگاه ذخیره می‌شوند؛ حذف داده‌های اپ یا حذف برنامه می‌تواند آن‌ها را پاک کند.",color=Muted,fontSize=12.sp)
      }
      3 -> {
       val routineDay = when(today) {
@@ -376,13 +413,13 @@ fun MyPhysiqueApp() {
         Text("${todaysBook.author} · ${todaysBook.category} · ${todaysBook.pages}",color=Muted,fontSize=12.sp)
         Text(todaysBook.note,color=Color.White,fontSize=13.sp)
         Text("PDF فقط از ناشر یا منبع قانونی؛ آثار دارای حق نشر را بدون مجوز در اپ توزیع نمی‌کنیم.",color=Muted,fontSize=11.sp)
-        Button(onClick={selectedBook=todaysBook}) { Text("جزئیات کتاب") }
+        Button(onClick={bookProgress=prefs.getString("book_progress_"+todaysBook.title,"0") ?: "0";selectedBook=todaysBook}) { Text("جزئیات و ثبت صفحات") }
        }
       }
       Text("کتاب‌های کوتاه پیشنهادی",fontSize=18.sp,fontWeight=FontWeight.Bold)
       LazyColumn(Modifier.heightIn(max=300.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
        items(starterBooks) { book ->
-        Card(onClick={selectedBook=book},colors=CardDefaults.cardColors(containerColor=SurfaceDark)) {
+        Card(onClick={bookProgress=prefs.getString("book_progress_"+book.title,"0") ?: "0";selectedBook=book},colors=CardDefaults.cardColors(containerColor=SurfaceDark)) {
          Column(Modifier.fillMaxWidth().padding(10.dp)) {
           Text(book.title,color=Green,fontWeight=FontWeight.Bold)
           Text("${book.author} · ${book.pages}",color=Muted,fontSize=11.sp)
@@ -392,23 +429,47 @@ fun MyPhysiqueApp() {
       }
       Text("برنامه هفتگی پایه‌سازی · ۸ هفته اول",fontSize=18.sp,fontWeight=FontWeight.Bold,color=Green)
       Text("با توجه به سطح شروع و شیفت کاری ۱۶ تا ۰۲، برنامه را با ۴۵ دقیقه مطالعه متمرکز در روز شروع می‌کنیم. فعلاً هدف تسلط بر مفاهیم و قانون است، نه سرعت تست‌زنی.",color=Muted,fontSize=12.sp)
-      val weeklyStudy = listOf(
-       "شنبه" to "حقوق مدنی: اشخاص، اهلیت و حجر",
-       "یکشنبه" to "آیین دادرسی مدنی: صلاحیت و دادگاه‌ها",
-       "دوشنبه" to "حقوق جزای عمومی: اصل قانونی بودن و قلمرو قانون کیفری",
-       "سه‌شنبه" to "حقوق مدنی: اموال، مالکیت و حقوق عینی",
-       "چهارشنبه" to "آیین دادرسی مدنی: دادخواست، شرایط و آثار آن",
-       "پنجشنبه" to "مرور پنج روز + ۱۰ تست آموزشی بدون زمان‌گیری",
-       "جمعه" to "استراحت فعال؛ ۲۰ دقیقه مرور فلش‌کارت و جبران عقب‌ماندگی"
-      )
-      weeklyStudy.forEach { item ->
+      Text("نقشه راه ۳۰ هفته‌ای · برنامه روزبه‌روز",fontSize=18.sp,fontWeight=FontWeight.Bold,color=Green)
+      Text("هر هفته روی یک مبحث مشخص تمرکز می‌کنی. شنبه درسنامه، یکشنبه متن قانون، دوشنبه تکمیل مفاهیم، سه‌شنبه مواد و استثناها، چهارشنبه تست آموزشی و پنجشنبه مرور و تحلیل خطا. جمعه استراحت فعال و جبران عقب‌ماندگی است.",color=Muted,fontSize=12.sp)
+      Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+       OutlinedButton(enabled=studyWeek>1,onClick={studyWeek--;prefs.edit().putInt("study_week",studyWeek).apply()}) { Text("هفته قبل") }
+       Text("هفته " + studyWeek + " از 30",color=Green,fontWeight=FontWeight.Bold)
+       OutlinedButton(enabled=studyWeek<30,onClick={studyWeek++;prefs.edit().putInt("study_week",studyWeek).apply()}) { Text("هفته بعد") }
+      }
+      val focus=studyWeeks[studyWeek-1].focus
+      val dayNames=listOf("شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه")
+      val dayActions=listOf("درسنامه و فهم مفاهیم پایه","مطالعه متن قانون و استخراج مواد اصلی","تکمیل درسنامه و مقایسه نهادهای مشابه","مطالعه دوباره مواد، قیود، استثناها و مهلت‌ها","۳ تا ۵ تست آموزشی و تحلیل همه گزینه‌ها","مرور فعال، فلش‌کارت و ثبت نقاط ضعف")
+      dayNames.forEachIndexed { index,name ->
+       val taskKey="w" + studyWeek + "_d" + index
        Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(12.dp)) {
-        Column(Modifier.fillMaxWidth().padding(11.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-         Text(item.first,color=Green,fontWeight=FontWeight.Bold)
-         Text(item.second,color=Color.White,fontSize=12.sp)
+        Row(Modifier.fillMaxWidth().padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
+         Checkbox(checked=taskKey in studyDone,onCheckedChange={v->
+          studyDone=if(v) studyDone+taskKey else studyDone-taskKey
+          prefs.edit().putStringSet("study_done",studyDone).apply()
+         })
+         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+          Text(name,color=Green,fontWeight=FontWeight.Bold)
+          Text(focus,color=Color.White,fontSize=12.sp)
+          Text(dayActions[index],color=Muted,fontSize=11.sp)
+         }
         }
        }
       }
+      val reviewKey="w" + studyWeek + "_review"
+      Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(12.dp)) {
+       Row(Modifier.fillMaxWidth().padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
+        Checkbox(checked=reviewKey in studyDone,onCheckedChange={v->
+         studyDone=if(v) studyDone+reviewKey else studyDone-reviewKey
+         prefs.edit().putStringSet("study_done",studyDone).apply()
+        })
+        Column(Modifier.weight(1f)) {
+         Text("جمعه · مرور و جبران",color=Green,fontWeight=FontWeight.Bold)
+         Text("مرور هفتگی، حداقل ۱۰ تست آموزشی، تحلیل پاسخ‌های غلط و جبران مبحث‌های ناتمام.",color=Color.White,fontSize=12.sp)
+        }
+       }
+      }
+      val weekDone=(0..5).count { ("w" + studyWeek + "_d" + it) in studyDone } + if(reviewKey in studyDone) 1 else 0
+      Text("پیشرفت هفته: " + weekDone + " از ۷ روز",color=Muted,fontSize=12.sp)
       Detail("قالب دقیق ۴۵ دقیقه","۵ دقیقه بازیابی از حافظه بدون نگاه به جزوه؛ ۱۵ دقیقه درسنامه؛ ۱۵ دقیقه مطالعه مواد قانونی مرتبط؛ ۱۰ دقیقه پاسخ به ۳ تا ۵ تست آموزشی و نوشتن علت خطا. در دو هفته اول اگر تست‌ها سخت بود، به‌جای حدس‌زدن، پاسخ تشریحی را تحلیل کن.")
       Detail("قاعده یادگیری","هر مبحث را در همان روز خلاصه یک‌صفحه‌ای نکن؛ فقط نکات اختلافی و استثناها را ثبت کن. مرور همان مبحث در روز بعد، یک هفته بعد و سه هفته بعد انجام شود.")
       Detail("معیار عبور از مرحله پایه","برای هر مبحث باید بتوانی مفهوم را با زبان خودت توضیح بدهی، ماده قانونی مرتبط را پیدا کنی و دست‌کم ۶۰٪ تست‌های آموزشی ساده را درست پاسخ بدهی. اگر نرسیدی، مبحث را تکرار کن؛ صرفاً طبق تقویم جلو نرو.")
@@ -440,7 +501,13 @@ fun MyPhysiqueApp() {
    }
   }
   selectedBook?.let { book ->
-   AlertDialog(onDismissRequest={selectedBook=null},title={Text(book.title)},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text(book.author);Text(book.category+" · "+book.pages);Text(book.note);Text("درصد یا تعداد صفحات مطالعه را می‌توانی در این بخش ثبت کنی.")}},confirmButton={TextButton(onClick={selectedBook=null}){Text("بستن")}})
+   AlertDialog(onDismissRequest={selectedBook=null},title={Text(book.title)},text={
+    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+     Text(book.author);Text(book.category+" · "+book.pages);Text(book.note)
+     OutlinedTextField(value=bookProgress,onValueChange={bookProgress=it;prefs.edit().putString("book_progress_"+book.title,it).apply()},label={Text("صفحات خوانده‌شده")},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number))
+     Text("پیشرفت این کتاب روی دستگاه ذخیره می‌شود.",color=Muted,fontSize=11.sp)
+    }
+   },confirmButton={TextButton(onClick={selectedBook=null}){Text("ذخیره و بستن")}})
   }
   selectedExercise?.let { exercise ->
    AlertDialog(
