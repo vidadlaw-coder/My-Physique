@@ -2,6 +2,7 @@ package com.myphysique.app
 
 import android.content.Intent
 import android.net.Uri
+import java.util.Calendar
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -69,7 +70,14 @@ fun MyPhysiqueApp() {
  val context = LocalContext.current
  val prefs = remember { context.getSharedPreferences("my_physique", 0) }
  var tab by remember { mutableIntStateOf(0) }
- var day by remember { mutableIntStateOf(0) }
+ val today = remember { Calendar.getInstance().get(Calendar.DAY_OF_WEEK) }
+ val scheduledDay = when (today) {
+  Calendar.SATURDAY -> 0
+  Calendar.MONDAY -> 1
+  Calendar.WEDNESDAY -> 2
+  else -> -1
+ }
+ var day by remember { mutableIntStateOf(scheduledDay) }
  var checked by remember { mutableStateOf(prefs.getStringSet("checked", emptySet())?.toSet() ?: emptySet()) }
  var seconds by remember { mutableIntStateOf(0) }
  var running by remember { mutableStateOf(false) }
@@ -97,27 +105,45 @@ fun MyPhysiqueApp() {
     Spacer(Modifier.height(16.dp))
     when(tab) {
      0 -> {
-      Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { plans.forEachIndexed { index,_ -> FilterChip(selected=day==index,onClick={day=index},label={Text("روز ${index+1}")}) } }
+      Text("تقویم هفتگی تمرین",color=Muted,fontSize=13.sp)
+      Spacer(Modifier.height(8.dp))
+      Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+       listOf("شنبه","دوشنبه","چهارشنبه").forEachIndexed { index,label ->
+        FilterChip(selected=day==index,onClick={day=index},label={Text(label,fontSize=12.sp)})
+       }
+      }
       Spacer(Modifier.height(10.dp))
-      Text(plans[day].first,color=Green,fontWeight=FontWeight.SemiBold,fontSize=18.sp)
-      Text("قبل از شروع ۵ تا ۸ دقیقه گرم کن؛ بین ست‌ها ۶۰ تا ۱۲۰ ثانیه استراحت کن.",color=Muted,fontSize=12.sp)
-      Spacer(Modifier.height(10.dp))
-      LazyColumn(verticalArrangement=Arrangement.spacedBy(9.dp)) {
-       items(plans[day].second) { exercise ->
-        val key = "$day:${exercise.name}"
-        Card(onClick={selectedExercise=exercise},colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(16.dp)) {
-         Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically) {
-          Checkbox(checked=key in checked,onCheckedChange={ value -> checked=if(value) checked+key else checked-key; prefs.edit().putStringSet("checked",checked).apply() })
-          Column(Modifier.weight(1f)) {
-           Text(exercise.name,fontWeight=FontWeight.SemiBold)
-           Text("${exercise.sets} ست  ·  ${exercise.reps}",color=Green,fontSize=12.sp)
-           Text("آموزش و نکات اجرا  ←",color=Muted,fontSize=11.sp)
-          }
-          Icon(Icons.Default.Info,contentDescription="جزئیات حرکت",tint=Green)
-         }
+      if (day < 0) {
+       Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+         Icon(Icons.Default.SelfImprovement,contentDescription=null,tint=Green)
+         Text("امروز روز ریکاوریه",fontSize=20.sp,fontWeight=FontWeight.Bold)
+         Text("امروز تمرین مقاومتی برنامه‌ریزی نشده. پیاده‌روی سبک، حرکات کششی ملایم و خواب کافی می‌تونن به ریکاوری کمک کنن.",color=Muted,fontSize=13.sp)
+         Text("جلسه بعدی: شنبه · سینه و بازو",color=Green,fontWeight=FontWeight.SemiBold)
+         Button(onClick={day=0}) { Text("مشاهده تمرین شنبه") }
         }
        }
-       item { Text("هر حرکت را کنترل‌شده اجرا کن. درد تیز یا غیرعادی علامت توقف است.",color=Muted,fontSize=12.sp); Spacer(Modifier.height(12.dp)) }
+      } else {
+       Text(when(day){0->"شنبه · سینه و بازو";1->"دوشنبه · پا و میان‌تنه";else->"چهارشنبه · شانه و کل بدن"},color=Green,fontWeight=FontWeight.SemiBold,fontSize=18.sp)
+       Text("قبل از شروع ۵ تا ۸ دقیقه گرم کن؛ بین ست‌ها ۶۰ تا ۱۲۰ ثانیه استراحت کن.",color=Muted,fontSize=12.sp)
+       Spacer(Modifier.height(10.dp))
+       LazyColumn(verticalArrangement=Arrangement.spacedBy(9.dp)) {
+        items(plans[day].second) { exercise ->
+         val key = "$day:${exercise.name}"
+         Card(onClick={selectedExercise=exercise},colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(16.dp)) {
+          Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically) {
+           Checkbox(checked=key in checked,onCheckedChange={ value -> checked=if(value) checked+key else checked-key; prefs.edit().putStringSet("checked",checked).apply() })
+           Column(Modifier.weight(1f)) {
+            Text(exercise.name,fontWeight=FontWeight.SemiBold)
+            Text("${exercise.sets} ست  ·  ${exercise.reps}",color=Green,fontSize=12.sp)
+            Text("آموزش و نکات اجرا  ←",color=Muted,fontSize=11.sp)
+           }
+           Icon(Icons.Default.Info,contentDescription="جزئیات حرکت",tint=Green)
+          }
+         }
+        }
+        item { Text("هر حرکت را کنترل‌شده اجرا کن. درد تیز یا غیرعادی علامت توقف است.",color=Muted,fontSize=12.sp); Spacer(Modifier.height(12.dp)) }
+       }
       }
      }
      1 -> {
