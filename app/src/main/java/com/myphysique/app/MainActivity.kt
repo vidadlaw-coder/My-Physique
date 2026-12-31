@@ -30,6 +30,8 @@ private val SurfaceDark = Color(0xFF1B241E)
 private val Green = Color(0xFF6FA36B)
 private val Muted = Color(0xFFAAB5AC)
 
+data class RoutineBlock(val time: String, val title: String, val detail: String = "")
+
 data class Exercise(
     val name: String, val sets: String, val reps: String,
     val note: String = "", val muscles: String, val level: String,
@@ -70,6 +72,8 @@ fun MyPhysiqueApp() {
  val context = LocalContext.current
  val prefs = remember { context.getSharedPreferences("my_physique", 0) }
  var tab by remember { mutableIntStateOf(0) }
+ val dateKey = remember { val cal=Calendar.getInstance(); "${cal.get(Calendar.YEAR)}_${cal.get(Calendar.DAY_OF_YEAR)}" }
+ var routineDone by remember { mutableStateOf(prefs.getStringSet("routine_done_$dateKey", emptySet())?.toSet() ?: emptySet()) }
  val today = remember { Calendar.getInstance().get(Calendar.DAY_OF_WEEK) }
  val scheduledDay = when (today) {
   Calendar.SATURDAY -> 0
@@ -114,12 +118,13 @@ fun MyPhysiqueApp() {
     NavigationBarItem(selected=tab==0,onClick={tab=0},icon={Icon(Icons.Default.FitnessCenter,null)},label={Text("تمرین")})
     NavigationBarItem(selected=tab==1,onClick={tab=1},icon={Icon(Icons.Default.Timer,null)},label={Text("استراحت")})
     NavigationBarItem(selected=tab==2,onClick={tab=2},icon={Icon(Icons.Default.ShowChart,null)},label={Text("پیشرفت")})
+    NavigationBarItem(selected=tab==3,onClick={tab=3},icon={Icon(Icons.Default.DateRange,null)},label={Text("روتین")})
    }
   }) { padding ->
    Column(Modifier.fillMaxSize().padding(padding).padding(horizontal=18.dp)) {
     Spacer(Modifier.height(18.dp))
     Text("MY PHYSIQUE",color=Green,fontSize=13.sp,fontWeight=FontWeight.Bold,letterSpacing=3.sp)
-    Text(when(tab){0->"برنامه تمرینی";1->"زمان استراحت";else->"اندازه‌گیری پیشرفت"},fontSize=27.sp,fontWeight=FontWeight.Bold)
+    Text(when(tab){0->"برنامه تمرینی";1->"زمان استراحت";2->"اندازه‌گیری پیشرفت";else->"برنامه روزانه"},fontSize=27.sp,fontWeight=FontWeight.Bold)
     Spacer(Modifier.height(16.dp))
     when(tab) {
      0 -> {
@@ -232,7 +237,7 @@ fun MyPhysiqueApp() {
        }
       }
      }
-     else -> {
+     2 -> {
       Text("اندازه‌ها را با واحد ثابت ثبت کن و هر ۲ تا ۴ هفته مقایسه کن.",color=Muted,fontSize=13.sp)
       Spacer(Modifier.height(14.dp))
       MetricField("وزن (کیلوگرم)",weight) { weight=it;prefs.edit().putString("weight",it).apply() }
@@ -241,6 +246,56 @@ fun MyPhysiqueApp() {
       MetricField("دور کمر (سانتی‌متر)",waist) { waist=it;prefs.edit().putString("waist",it).apply() }
       Spacer(Modifier.height(12.dp))
       Text("اطلاعات فقط روی همین دستگاه ذخیره می‌شود.",color=Muted,fontSize=12.sp)
+     }
+     else -> {
+      val routineDay = when(today) {
+       Calendar.SATURDAY -> "شنبه"
+       Calendar.SUNDAY -> "یکشنبه"
+       Calendar.MONDAY -> "دوشنبه"
+       Calendar.TUESDAY -> "سه‌شنبه"
+       Calendar.WEDNESDAY -> "چهارشنبه"
+       Calendar.THURSDAY -> "پنجشنبه"
+       else -> "جمعه"
+      }
+      val workoutToday = today==Calendar.SATURDAY || today==Calendar.MONDAY || today==Calendar.WEDNESDAY
+      val blocks = listOf(
+       RoutineBlock("۰۳:۰۰ تا ۱۱:۰۰","خواب و ریکاوری","۸ ساعت خواب؛ ساعت خواب و بیداری را تا حد ممکن ثابت نگه دار."),
+       RoutineBlock("۱۱:۰۰ تا ۱۱:۳۰","صبحانه","یک وعده کامل با پروتئین و کربوهیدرات."),
+       RoutineBlock("۱۱:۳۰ تا ۱۲:۰۰","آماده‌شدن و کارهای شخصی","آب خوردن و آماده‌سازی برای تمرین."),
+       RoutineBlock("۱۲:۰۰ تا ۱۳:۰۰",if(workoutToday) "تمرین قدرتی" else "ریکاوری و تحرک سبک",if(workoutToday) "جلسه برنامه‌ریزی‌شده امروز را در بخش تمرین اجرا کن." else "پیاده‌روی سبک، کشش ملایم یا استراحت؛ تمرین جبرانی سنگین نگذار."),
+       RoutineBlock("۱۳:۰۰ تا ۱۳:۳۰","دوش و ریکاوری","آرام‌سازی و تعویض لباس."),
+       RoutineBlock("۱۳:۳۰ تا ۱۴:۴۵","درس‌خواندن","۷۵ دقیقه مطالعه متمرکز؛ گوشی را کنار بگذار."),
+       RoutineBlock("۱۴:۴۵ تا ۱۵:۱۵","ناهار","وعده اصلی پیش از شروع شیفت."),
+       RoutineBlock("۱۵:۱۵ تا ۱۵:۴۵","انیمه یا فیلم","۳۰ دقیقه زمان تفریح؛ با آلارم تمامش کن."),
+       RoutineBlock("۱۵:۴۵ تا ۱۶:۰۰","آماده‌شدن برای کار","آماده‌سازی و شروع به‌موقع شیفت."),
+       RoutineBlock("۱۶:۰۰ تا ۱۹:۳۰","کار","بازه کاری ثابت."),
+       RoutineBlock("۱۹:۳۰ تا ۲۰:۰۰","وعده غذایی در محل کار","شام یا وعده اصلی دوم؛ ترجیحاً پروتئین‌دار."),
+       RoutineBlock("۲۰:۰۰ تا ۲۳:۳۰","کار","ادامه شیفت."),
+       RoutineBlock("۲۳:۳۰ تا ۲۳:۵۰","میان‌وعده","میان‌وعده سبک و مغذی."),
+       RoutineBlock("۲۳:۵۰ تا ۰۲:۰۰","کار","پایان شیفت کاری."),
+       RoutineBlock("۰۲:۰۰ تا ۰۳:۰۰","بازگشت و آماده‌سازی خواب","کاهش نور و صفحه‌نمایش؛ در صورت گرسنگی یک میان‌وعده سبک.")
+      )
+      Text("روتین روز $routineDay",color=Green,fontSize=19.sp,fontWeight=FontWeight.Bold)
+      Text("الگوی پیشنهادی با توجه به شیفت کاری ۱۶ تا ۰۲؛ موارد انجام‌شده برای امروز ذخیره می‌شوند.",color=Muted,fontSize=12.sp)
+      Spacer(Modifier.height(8.dp))
+      LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+       items(blocks) { block ->
+        val key = "${block.time}_${block.title}"
+        Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(14.dp)) {
+         Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
+          Checkbox(checked=key in routineDone,onCheckedChange={value ->
+           routineDone=if(value) routineDone+key else routineDone-key
+           prefs.edit().putStringSet("routine_done_$dateKey",routineDone).apply()
+          })
+          Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+           Text(block.title,fontWeight=FontWeight.SemiBold,color=if(key in routineDone) Muted else Color.White)
+           Text(block.time,color=Green,fontSize=12.sp,fontWeight=FontWeight.Bold)
+           if(block.detail.isNotBlank()) Text(block.detail,color=Muted,fontSize=11.sp)
+          }
+         }
+        }
+       }
+      }
      }
     }
    }
