@@ -32,6 +32,29 @@ private val Muted = Color(0xFFAAB5AC)
 
 data class RoutineBlock(val time: String, val title: String, val detail: String = "")
 data class MealDay(val day: String, val breakfast: String, val lunch: String, val dinner: String, val snack: String)
+data class BookItem(val title: String, val author: String, val category: String, val pages: String, val note: String, val publicDomain: Boolean = false)
+private val starterBooks = listOf(
+ BookItem("پیرمرد و دریا","ارنست همینگوی","رمان کوتاه","حدود ۱۰۰ صفحه","داستانی موجز درباره پایداری و شکست؛ نسخه ترجمه را با کیفیت ادبی بسنج."),
+ BookItem("مرگ ایوان ایلیچ","لئو تولستوی","ادبیات و فلسفه","حدود ۱۰۰ صفحه","روایت کوتاه درباره زندگی، مرگ و ارزش‌های واقعی."),
+ BookItem("مسخ","فرانتس کافکا","رمان کوتاه","حدود ۸۰ صفحه","برای تأمل درباره بیگانگی، خانواده و جامعه."),
+ BookItem("بیگانه","آلبر کامو","رمان و فلسفه","حدود ۱۲۰ صفحه","رمان کوتاه؛ بهتر است با یادداشت‌برداری از مضمون‌ها خوانده شود."),
+ BookItem("قلعه حیوانات","جورج اورول","ادبیات و سیاست","حدود ۱۲۰ صفحه","تمثیلی درباره قدرت و فساد؛ از ترجمه معتبر استفاده کن."),
+ BookItem("رساله‌ای درباره تساهل","جان لاک","فلسفه و سیاست","نسخه‌ها متفاوت‌اند","متن کلاسیک درباره مدارا و حکومت؛ دشوارتر از رمان‌ها.", true),
+ BookItem("در باب کوتاهی زندگی","سنکا","فلسفه عملی","حدود ۶۰ صفحه","متنی کوتاه رواقی درباره زمان و شیوه زیستن.", true),
+ BookItem("هنر جنگ","سون تزو","استراتژی","حدود ۱۰۰ صفحه","متن کلاسیک؛ آن را انتقادی و در بافت تاریخی بخوان.", true),
+ BookItem("گفتار در روش","رنه دکارت","فلسفه و تفکر","حدود ۱۰۰ صفحه","تمرین شک روشمند و استدلال؛ مطالعه آهسته لازم دارد.", true),
+ BookItem("درباره آزادی","جان استوارت میل","فلسفه سیاسی","حدود ۱۵۰ صفحه","برای فهم آزادی فردی و حدود مداخله قدرت.")
+)
+data class ExamSubject(val name:String,val priority:String,val focus:String,val method:String,val books:String)
+private val examSubjects = listOf(
+ ExamSubject("حقوق مدنی","اولویت بسیار بالا · ضریب ۳ در چرخه‌های اخیر","اشخاص، اموال، قواعد عمومی قراردادها، تعهدات، مسئولیت مدنی، عقود معین، خانواده، ارث و وصیت؛ همراه قوانین خاصِ دفترچه همان سال.","ابتدا درسنامه یک مبحث؛ سپس مواد قانونی همان مبحث؛ بعد تست طبقه‌بندی‌شده و تحلیل تک‌تک گزینه‌ها؛ در پایان مرور فاصله‌دار.","قانون مدنی و قوانین خاص اعلامی؛ یک درسنامه جامع معتبر (برای نمونه آثار آموزشی کاتوزیان یا مجموعه‌های آزمونی معتبر)؛ یک بانک تست پاسخ‌تشریحی."),
+ ExamSubject("آیین دادرسی مدنی","اولویت بسیار بالا · ضریب ۳","صلاحیت، دادخواست، ابلاغ، ایرادات، ادله، جریان دادرسی، رأی، طرق شکایت، اجرای احکام و داوری.","نمودار مراحل دادرسی بساز؛ مهلت‌ها و ضمانت اجراها را فلش‌کارت کن؛ مواد را با تست سناریومحور تثبیت کن.","قانون آیین دادرسی مدنی و قوانین مرتبطِ اعلامی؛ درسنامه معتبر مانند آثار دکتر عبدالله شمس؛ بانک تست تشریحی."),
+ ExamSubject("حقوق تجارت","اولویت بالا · ضریب ۲","تاجر و اعمال تجاری، شرکت‌ها، اسناد تجاری، ورشکستگی و قوانین خاصِ مندرج در دفترچه.","تعریف‌ها و آثار را جدولی مقایسه کن؛ شرکت‌ها و مسئولیت شرکا را با جدول؛ اسناد تجاری را با مسئله و تست تمرین کن.","قانون تجارت و قوانین خاص؛ درسنامه معتبر مانند آثار دکتر ربیعا اسکینی؛ تست طبقه‌بندی‌شده."),
+ ExamSubject("حقوق جزای عمومی و اختصاصی","اولویت بالا · ضریب ۲","قانونی بودن جرم و مجازات، ارکان جرم، شروع و معاونت و مشارکت، تعدد و تکرار، مسئولیت کیفری، حدود و قصاص و دیات و تعزیرات، جرایم خاصِ منبع.","هر عنوان را با عناصر قانونی، مادی و روانی خلاصه کن؛ مواد قانون مجازات اسلامی را کنار نظریه و تست بخوان؛ تفاوت‌های مشابه را جدولی کن.","قانون مجازات اسلامی و قوانین جزایی خاصِ دفترچه؛ درسنامه‌های معتبر مانند اردبیلی (عمومی) و میرمحمدصادقی (اختصاصی)؛ تست تشریحی."),
+ ExamSubject("آیین دادرسی کیفری","اولویت بالا · ضریب ۲","صلاحیت، ضابطان، تحقیقات مقدماتی، قرارها، حقوق دفاعی، ادله، کیفرخواست، محاکمه، اعتراض و اجرای احکام کیفری.","فرایند پرونده را از کشف جرم تا اجرای حکم ترسیم کن؛ اختیارات مقام‌ها، مهلت‌ها و اعتراض‌ها را مقایسه کن؛ تست سناریویی بزن.","قانون آیین دادرسی کیفری و قوانین مکملِ اعلامی؛ درسنامه معتبر مانند آثار دکتر علی خالقی؛ بانک تست."),
+ ExamSubject("حقوق اساسی","اولویت متوسط · ضریب ۱","اصول قانون اساسی، حقوق ملت، قوای سه‌گانه، رهبری، شورای نگهبان، مجمع تشخیص، قوه قضاییه و بازنگری.","اصل‌ها را موضوعی دسته‌بندی کن؛ نهادها و صلاحیت‌ها را در جدول مقایسه‌ای بخوان؛ تست‌های مفهومی بزن.","متن قانون اساسی و قوانینِ منبع؛ یک جزوه جامع و به‌روز حقوق اساسی."),
+ ExamSubject("اصول فقه و متون فقه / حقوق ثبت","بسته به آزمون هدف","کانون: اصول استنباط و متون فقه؛ مرکز وکلا: متون فقه و حقوق ثبت طبق دفترچه‌های اخیر. ابواب و محدوده دقیق باید از دفترچه همان سال استخراج شود.","فعلاً هفته‌ای دو نوبت آشنایی پایه؛ پس از تعیین آزمون هدف، زمان و منبع دقیق تخصیص بده.","اصول فقه: مباحث الفاظ، عام و خاص، مطلق و مقید، امارات و اصول عملیه. متون فقه و ثبت: فقط ابواب و قوانین مصرح در دفترچه رسمی.")
+)
 
 private val weeklyMeals = listOf(
  MealDay("شنبه","۲ عدد تخم‌مرغ + نان؛ خیار یا گوجه در صورت موجود بودن","عدس‌پلو ساده با کشمش اختیاری؛ عدس را زیادتر و برنج را متعادل بگیر","عدس‌پلو (دو سهم بپز؛ سهم دوم برای ناهار یکشنبه)","ماست یا یک مشت کوچک بادام‌زمینی"),
@@ -82,7 +105,7 @@ class MainActivity : ComponentActivity() {
 fun MyPhysiqueApp() {
  val context = LocalContext.current
  val prefs = remember { context.getSharedPreferences("my_physique", 0) }
- var tab by remember { mutableIntStateOf(0) }
+ var tab by remember { mutableIntStateOf(0) }\n var selectedBook by remember { mutableStateOf<BookItem?>(null) }\n var bookPages by remember { mutableStateOf(prefs.getString("book_pages_today", "20") ?: "20") }\n var examTarget by remember { mutableStateOf(prefs.getString("exam_target", "کانون وکلای دادگستری") ?: "کانون وکلای دادگستری") }
  val dateKey = remember { val cal=Calendar.getInstance(); "${cal.get(Calendar.YEAR)}_${cal.get(Calendar.DAY_OF_YEAR)}" }
  var routineDone by remember { mutableStateOf(prefs.getStringSet("routine_done_$dateKey", emptySet())?.toSet() ?: emptySet()) }
  val today = remember { Calendar.getInstance().get(Calendar.DAY_OF_WEEK) }
@@ -130,13 +153,13 @@ fun MyPhysiqueApp() {
     NavigationBarItem(selected=tab==1,onClick={tab=1},icon={Icon(Icons.Default.Timer,null)},label={Text("استراحت")})
     NavigationBarItem(selected=tab==2,onClick={tab=2},icon={Icon(Icons.Default.ShowChart,null)},label={Text("پیشرفت")})
     NavigationBarItem(selected=tab==3,onClick={tab=3},icon={Icon(Icons.Default.DateRange,null)},label={Text("روتین")})
-    NavigationBarItem(selected=tab==4,onClick={tab=4},icon={Icon(Icons.Default.Restaurant,null)},label={Text("غذا")})
+    NavigationBarItem(selected=tab==4,onClick={tab=4},icon={Icon(Icons.Default.Restaurant,null)},label={Text("غذا")})\n    NavigationBarItem(selected=tab==5,onClick={tab=5},icon={Icon(Icons.Default.MenuBook,null)},label={Text("مطالعه")})
    }
   }) { padding ->
    Column(Modifier.fillMaxSize().padding(padding).padding(horizontal=18.dp)) {
     Spacer(Modifier.height(18.dp))
     Text("MY PHYSIQUE",color=Green,fontSize=13.sp,fontWeight=FontWeight.Bold,letterSpacing=3.sp)
-    Text(when(tab){0->"برنامه تمرینی";1->"زمان استراحت";2->"اندازه‌گیری پیشرفت";3->"برنامه روزانه";else->"برنامه غذایی هفتگی"},fontSize=27.sp,fontWeight=FontWeight.Bold)
+    Text(when(tab){0->"برنامه تمرینی";1->"زمان استراحت";2->"اندازه‌گیری پیشرفت";3->"برنامه روزانه";4->"برنامه غذایی هفتگی";else->"کتابخانه و آمادگی وکالت"},fontSize=27.sp,fontWeight=FontWeight.Bold)
     Spacer(Modifier.height(16.dp))
     when(tab) {
      0 -> {
@@ -276,7 +299,7 @@ fun MyPhysiqueApp() {
        RoutineBlock("۱۱:۳۰ تا ۱۲:۰۰","آماده‌شدن و کارهای شخصی","آب خوردن و آماده‌سازی برای تمرین."),
        RoutineBlock("۱۲:۰۰ تا ۱۳:۰۰",if(workoutToday) "تمرین قدرتی" else "ریکاوری و تحرک سبک",if(workoutToday) "جلسه برنامه‌ریزی‌شده امروز را در بخش تمرین اجرا کن." else "پیاده‌روی سبک، کشش ملایم یا استراحت؛ تمرین جبرانی سنگین نگذار."),
        RoutineBlock("۱۳:۰۰ تا ۱۳:۳۰","دوش و ریکاوری","آرام‌سازی و تعویض لباس."),
-       RoutineBlock("۱۳:۳۰ تا ۱۴:۴۵","درس‌خواندن","۷۵ دقیقه مطالعه متمرکز؛ گوشی را کنار بگذار."),
+       RoutineBlock("۱۳:۳۰ تا ۱۴:۱۵","مطالعه آزمون وکالت","۴۵ دقیقه مطالعه عمیق یک مبحث مشخص؛ طبق نقشه راه بخش مطالعه."),\n       RoutineBlock("۱۴:۱۵ تا ۱۴:۴۵","کتاب غیردرسی روز","۲۰ تا ۳۰ دقیقه مطالعه رمان یا کتاب غیرداستانی؛ هدف اولیه روزانه ۲۰ صفحه است."),
        RoutineBlock("۱۴:۴۵ تا ۱۵:۱۵","ناهار","وعده اصلی پیش از شروع شیفت."),
        RoutineBlock("۱۵:۱۵ تا ۱۵:۴۵","انیمه یا فیلم","۳۰ دقیقه زمان تفریح؛ با آلارم تمامش کن."),
        RoutineBlock("۱۵:۴۵ تا ۱۶:۰۰","آماده‌شدن برای کار","آماده‌سازی و شروع به‌موقع شیفت."),
@@ -341,7 +364,7 @@ fun MyPhysiqueApp() {
     }
    }
   }
-  selectedExercise?.let { exercise ->
+  selectedBook?.let { book ->\n   AlertDialog(onDismissRequest={selectedBook=null},title={Text(book.title)},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text(book.author);Text(book.category+" · "+book.pages);Text(book.note);Text("درصد یا تعداد صفحات مطالعه را می‌توانی در این بخش ثبت کنی.")}},confirmButton={TextButton(onClick={selectedBook=null}){Text("بستن")}})\n  }\n  selectedExercise?.let { exercise ->
    AlertDialog(
     onDismissRequest={selectedExercise=null},
     title={Text(exercise.name,fontWeight=FontWeight.Bold)},
