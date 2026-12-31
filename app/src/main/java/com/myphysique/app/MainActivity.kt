@@ -31,6 +31,17 @@ private val Green = Color(0xFF6FA36B)
 private val Muted = Color(0xFFAAB5AC)
 
 data class RoutineBlock(val time: String, val title: String, val detail: String = "")
+data class MealDay(val day: String, val breakfast: String, val lunch: String, val dinner: String, val snack: String)
+
+private val weeklyMeals = listOf(
+ MealDay("شنبه","۲ عدد تخم‌مرغ + نان؛ خیار یا گوجه در صورت موجود بودن","عدس‌پلو ساده با کشمش اختیاری؛ عدس را زیادتر و برنج را متعادل بگیر","عدس‌پلو (دو سهم بپز؛ سهم دوم برای ناهار یکشنبه)","ماست یا یک مشت کوچک بادام‌زمینی"),
+ MealDay("یکشنبه","نان + ماست + ۱ عدد تخم‌مرغ آب‌پز","باقی‌مانده عدس‌پلوی دیشب","ماکارونی با سویا و پیاز (دو سهم؛ سهم دوم برای ناهار دوشنبه)","یک عدد موز یا میوه فصلی ارزان"),
+ MealDay("دوشنبه","۲ عدد تخم‌مرغ + نان","باقی‌مانده ماکارونی با سویا","خوراک سیب‌زمینی و تخم‌مرغ با نان (دو سهم؛ سهم دوم برای ناهار سه‌شنبه)","ماست یا شیر، به اندازه توان خرید"),
+ MealDay("سه‌شنبه","نان + پنیر یا ماست؛ در صورت امکان ۱ تخم‌مرغ","باقی‌مانده خوراک سیب‌زمینی و تخم‌مرغ","خوراک لوبیا یا نخود با نان (دو سهم؛ سهم دوم برای ناهار چهارشنبه)","بادام‌زمینی یا میوه فصلی"),
+ MealDay("چهارشنبه","۲ عدد تخم‌مرغ + نان","باقی‌مانده خوراک لوبیا یا نخود","برنج و مرغ کم‌حجم همراه سویا/عدس (دو سهم؛ سهم دوم برای ناهار پنجشنبه)","ماست یا شیر؛ در صورت گرانی حذف و از حبوبات وعده‌ها استفاده کن"),
+ MealDay("پنجشنبه","نان + ماست + ۱ تا ۲ عدد تخم‌مرغ","باقی‌مانده برنج و مرغ","کوکو سیب‌زمینی یا املت گوجه با نان (دو سهم؛ سهم دوم برای ناهار جمعه)","یک مشت کوچک بادام‌زمینی یا میوه فصلی"),
+ MealDay("جمعه","عدسی یا لوبیای پخته از قبل + نان","باقی‌مانده کوکو یا املت","سوپ غلیظ عدس و سیب‌زمینی با نان (دو سهم؛ سهم دوم برای ناهار شنبه)","ماست یا تخم‌مرغ آب‌پز")
+)
 
 data class Exercise(
     val name: String, val sets: String, val reps: String,
@@ -119,12 +130,13 @@ fun MyPhysiqueApp() {
     NavigationBarItem(selected=tab==1,onClick={tab=1},icon={Icon(Icons.Default.Timer,null)},label={Text("استراحت")})
     NavigationBarItem(selected=tab==2,onClick={tab=2},icon={Icon(Icons.Default.ShowChart,null)},label={Text("پیشرفت")})
     NavigationBarItem(selected=tab==3,onClick={tab=3},icon={Icon(Icons.Default.DateRange,null)},label={Text("روتین")})
+    NavigationBarItem(selected=tab==4,onClick={tab=4},icon={Icon(Icons.Default.Restaurant,null)},label={Text("غذا")})
    }
   }) { padding ->
    Column(Modifier.fillMaxSize().padding(padding).padding(horizontal=18.dp)) {
     Spacer(Modifier.height(18.dp))
     Text("MY PHYSIQUE",color=Green,fontSize=13.sp,fontWeight=FontWeight.Bold,letterSpacing=3.sp)
-    Text(when(tab){0->"برنامه تمرینی";1->"زمان استراحت";2->"اندازه‌گیری پیشرفت";else->"برنامه روزانه"},fontSize=27.sp,fontWeight=FontWeight.Bold)
+    Text(when(tab){0->"برنامه تمرینی";1->"زمان استراحت";2->"اندازه‌گیری پیشرفت";3->"برنامه روزانه";else->"برنامه غذایی هفتگی"},fontSize=27.sp,fontWeight=FontWeight.Bold)
     Spacer(Modifier.height(16.dp))
     when(tab) {
      0 -> {
@@ -247,7 +259,7 @@ fun MyPhysiqueApp() {
       Spacer(Modifier.height(12.dp))
       Text("اطلاعات فقط روی همین دستگاه ذخیره می‌شود.",color=Muted,fontSize=12.sp)
      }
-     else -> {
+     3 -> {
       val routineDay = when(today) {
        Calendar.SATURDAY -> "شنبه"
        Calendar.SUNDAY -> "یکشنبه"
@@ -296,6 +308,35 @@ fun MyPhysiqueApp() {
         }
        }
       }
+     else -> {
+      Text("اقتصادی، ساده و مناسب افزایش وزن تدریجی",color=Green,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+      Text("اصل برنامه: شام را دو سهم درست کن؛ سهم دوم، ناهار فرداست. غذا را در ظرف دربسته سریع خنک کن و در یخچال بگذار؛ پیش از خوردن کاملاً داغش کن.",color=Muted,fontSize=12.sp)
+      Spacer(Modifier.height(8.dp))
+      LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+       items(weeklyMeals) { meal ->
+        Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(16.dp)) {
+         Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+          Text(meal.day,fontSize=18.sp,fontWeight=FontWeight.Bold,color=Green)
+          MealLine("صبحانه",meal.breakfast)
+          MealLine("ناهار",meal.lunch)
+          MealLine("شام",meal.dinner)
+          MealLine("میان‌وعده",meal.snack)
+         }
+        }
+       }
+       item {
+        Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(16.dp)) {
+         Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+          Text("قواعد خرید اقتصادی",color=Green,fontWeight=FontWeight.Bold)
+          Text("• پایه خرید: عدس، لوبیا یا نخود، سویا، تخم‌مرغ، سیب‌زمینی، برنج، ماکارونی و نان.",color=Color.White,fontSize=12.sp)
+          Text("• مرغ فقط یک وعده در هفته و به مقدار کم؛ اگر گران بود با سویا یا حبوبات جایگزینش کن.",color=Color.White,fontSize=12.sp)
+          Text("• حبوبات را خیس کن و چند وعده را یک‌جا بپز؛ میوه و سبزی فصلی بخر.",color=Color.White,fontSize=12.sp)
+          Text("• برای افزایش وزن، سهم برنج/نان/سیب‌زمینی را متناسب با اشتها کمی بیشتر کن؛ پروتئین را از تخم‌مرغ، سویا، حبوبات و لبنیات تأمین کن.",color=Color.White,fontSize=12.sp)
+          Text("• این الگو قیمت روز یا مقدار دقیق کالری را تضمین نمی‌کند؛ مقدار غذا را با روند وزن و بودجه تنظیم کن.",color=Muted,fontSize=11.sp)
+         }
+        }
+       }
+      }
      }
     }
    }
@@ -328,6 +369,14 @@ fun MyPhysiqueApp() {
     dismissButton={TextButton(onClick={selectedExercise=null}) { Text("بستن") }}
    )
   }
+ }
+}
+
+@Composable
+private fun MealLine(label:String,value:String) {
+ Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
+  Text(label,color=Green,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
+  Text(value,color=Color.White,fontSize=13.sp)
  }
 }
 
