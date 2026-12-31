@@ -380,7 +380,7 @@ fun MyPhysiqueApp() {
          Column(horizontalAlignment=Alignment.End) { Text("هدف وزنی",color=Muted,fontSize=11.sp);Text(targetWeight?.let{"%.1f kg".format(it)} ?: "—",fontSize=21.sp,fontWeight=FontWeight.Bold,color=Green) }
         }
         LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth().height(9.dp),color=Green,trackColor=Color(0xFF354238))
-        Text("\${(progress*100).toInt()}٪ از مسیر وزنی ثبت‌شده · مبنا: ۶۰ کیلوگرم",color=Muted,fontSize=11.sp)
+        Text("${(progress*100).toInt()}٪ از مسیر وزنی ثبت‌شده · مبنا: ۶۰ کیلوگرم",color=Muted,fontSize=11.sp)
         Text("این درصد فقط فاصله وزنی را نشان می‌دهد، نه درصد عضله‌سازی یا کیفیت ترکیب بدن.",color=Muted,fontSize=11.sp)
        }
       }
@@ -407,8 +407,8 @@ fun MyPhysiqueApp() {
         val parts=row.split("|")
         if(parts.size>=5) Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(12.dp)) {
          Column(Modifier.fillMaxWidth().padding(11.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-          Text("هفته \${parts[0]}",color=Green,fontWeight=FontWeight.Bold)
-          Text("وزن: \${parts[1]} kg  ·  بازو: \${parts[2].ifBlank{"—"}} cm  ·  سینه: \${parts[3].ifBlank{"—"}} cm  ·  کمر: \${parts[4].ifBlank{"—"}} cm",color=Color.White,fontSize=11.sp)
+          Text("هفته ${parts[0]}",color=Green,fontWeight=FontWeight.Bold)
+          Text("وزن: ${parts[1]} kg  ·  بازو: ${parts[2].ifBlank{"—"}} cm  ·  سینه: ${parts[3].ifBlank{"—"}} cm  ·  کمر: ${parts[4].ifBlank{"—"}} cm",color=Color.White,fontSize=11.sp)
          }
         }
        }
