@@ -83,6 +83,14 @@ fun MyPhysiqueApp() {
   else -> 0
  }
  var day by remember { mutableIntStateOf(scheduledDay) }
+ var sessionActive by remember { mutableStateOf(false) }
+ var sessionStage by remember { mutableIntStateOf(0) }
+ var sessionIndex by remember { mutableIntStateOf(0) }
+ var exerciseIndex by remember { mutableIntStateOf(0) }
+ var setIndex by remember { mutableIntStateOf(1) }
+ var sessionSeconds by remember { mutableIntStateOf(0) }
+ var sessionRunning by remember { mutableStateOf(false) }
+ var sessionResting by remember { mutableStateOf(false) }
  var checked by remember { mutableStateOf(prefs.getStringSet("checked", emptySet())?.toSet() ?: emptySet()) }
  var seconds by remember { mutableIntStateOf(0) }
  var running by remember { mutableStateOf(false) }
@@ -91,6 +99,11 @@ fun MyPhysiqueApp() {
  var arm by remember { mutableStateOf(prefs.getString("arm", "") ?: "") }
  var chest by remember { mutableStateOf(prefs.getString("chest", "") ?: "") }
  var waist by remember { mutableStateOf(prefs.getString("waist", "") ?: "") }
+
+ LaunchedEffect(sessionRunning, sessionSeconds) {
+  if (sessionRunning && sessionSeconds > 0) { delay(1000); sessionSeconds -= 1 }
+  else if (sessionSeconds == 0) { sessionRunning = false; if(sessionResting) sessionResting=false }
+ }
 
  LaunchedEffect(running, seconds) {
   if (running && seconds > 0) { delay(1000); seconds -= 1 } else if (seconds == 0) running = false
@@ -110,44 +123,99 @@ fun MyPhysiqueApp() {
     Spacer(Modifier.height(16.dp))
     when(tab) {
      0 -> {
-      Text("تقویم هفتگی تمرین",color=Muted,fontSize=13.sp)
-      Spacer(Modifier.height(8.dp))
-      Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-       listOf("شنبه","دوشنبه","چهارشنبه").forEachIndexed { index,label ->
-        FilterChip(selected=day==index,onClick={day=index},label={Text(label,fontSize=12.sp)})
-       }
-      }
-      Spacer(Modifier.height(10.dp))
-      if (day < 0) {
+      if(sessionActive) {
+       val exercises = plans[day].second
        Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(18.dp)) {
-        Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-         Icon(Icons.Default.SelfImprovement,contentDescription=null,tint=Green)
-         Text("امروز روز ریکاوریه",fontSize=20.sp,fontWeight=FontWeight.Bold)
-         Text("امروز تمرین مقاومتی برنامه‌ریزی نشده. پیاده‌روی سبک، حرکات کششی ملایم و خواب کافی می‌تونن به ریکاوری کمک کنن.",color=Muted,fontSize=13.sp)
-         Text("جلسه بعدی: شنبه · سینه و بازو",color=Green,fontWeight=FontWeight.SemiBold)
-         Button(onClick={day=0}) { Text("مشاهده تمرین شنبه") }
-        }
-       }
-      } else {
-       Text(when(day){0->"شنبه · سینه و بازو";1->"دوشنبه · پا و میان‌تنه";else->"چهارشنبه · شانه و کل بدن"},color=Green,fontWeight=FontWeight.SemiBold,fontSize=18.sp)
-       Text("قبل از شروع ۵ تا ۸ دقیقه گرم کن؛ بین ست‌ها ۶۰ تا ۱۲۰ ثانیه استراحت کن.",color=Muted,fontSize=12.sp)
-       Spacer(Modifier.height(10.dp))
-       LazyColumn(verticalArrangement=Arrangement.spacedBy(9.dp)) {
-        items(plans[day].second) { exercise ->
-         val key = "$day:${exercise.name}"
-         Card(onClick={selectedExercise=exercise},colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(16.dp)) {
-          Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically) {
-           Checkbox(checked=key in checked,onCheckedChange={ value -> checked=if(value) checked+key else checked-key; prefs.edit().putStringSet("checked",checked).apply() })
-           Column(Modifier.weight(1f)) {
-            Text(exercise.name,fontWeight=FontWeight.SemiBold)
-            Text("${exercise.sets} ست  ·  ${exercise.reps}",color=Green,fontSize=12.sp)
-            Text("آموزش و نکات اجرا  ←",color=Muted,fontSize=11.sp)
+        Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+         Text("اجرای هدایت‌شده تمرین",color=Green,fontWeight=FontWeight.Bold)
+         when(sessionStage) {
+          0 -> {
+           val warmups=listOf("راه رفتن درجا" to 60,"چرخش شانه و دست‌ها" to 45,"چرخش تنه و لگن" to 45,"اسکوات سبک" to 60,"شنا روی دیوار و آماده‌سازی مچ" to 60)
+           Text("مرحله ۱ از ۳ · گرم‌کردن",fontSize=20.sp,fontWeight=FontWeight.Bold)
+           Text("حرکت ${sessionIndex+1} از ${warmups.size}",color=Muted)
+           Text(warmups[sessionIndex].first,fontSize=19.sp,color=Green,fontWeight=FontWeight.SemiBold)
+           Text("این حرکت را آرام و کنترل‌شده انجام بده.",color=Muted)
+           Text("%02d:%02d".format(sessionSeconds/60,sessionSeconds%60),fontSize=44.sp,fontWeight=FontWeight.Bold)
+           Button(onClick={if(sessionSeconds==0)sessionSeconds=warmups[sessionIndex].second;sessionRunning=!sessionRunning}) { Text(if(sessionRunning)"توقف" else if(sessionSeconds>0)"ادامه" else "شروع زمان‌سنج") }
+           OutlinedButton(onClick={sessionRunning=false;sessionSeconds=0;if(sessionIndex<warmups.lastIndex)sessionIndex++ else {sessionStage=1;sessionIndex=0}}) { Text("حرکت بعدی") }
+          }
+          1 -> {
+           val ex=exercises[exerciseIndex]
+           Text("مرحله ۲ از ۳ · تمرین اصلی",fontSize=20.sp,fontWeight=FontWeight.Bold)
+           Text("حرکت ${exerciseIndex+1} از ${exercises.size}",color=Muted)
+           Text(ex.name,fontSize=21.sp,color=Green,fontWeight=FontWeight.Bold)
+           Text("ست $setIndex از ${ex.sets} · هدف: ${ex.reps}",fontSize=17.sp)
+           Text("برای حرکات تکراری، تعداد تکرار را خودت بشمار؛ برای حرکات زمان‌دار از زمان‌سنج استفاده کن.",color=Muted,fontSize=12.sp)
+           if(sessionResting) {
+            Text("زمان استراحت",color=Green,fontWeight=FontWeight.Bold)
+            Text("%02d:%02d".format(sessionSeconds/60,sessionSeconds%60),fontSize=40.sp,fontWeight=FontWeight.Bold)
+            OutlinedButton(onClick={sessionRunning=false;sessionSeconds=0;sessionResting=false}) { Text("پایان استراحت") }
+           } else if(ex.reps.contains("ثانیه")) {
+            Text("%02d:%02d".format(sessionSeconds/60,sessionSeconds%60),fontSize=40.sp,fontWeight=FontWeight.Bold)
+            Button(onClick={if(sessionSeconds==0)sessionSeconds=ex.reps.substringBefore(" ").substringBefore("–").toIntOrNull() ?: 30;sessionRunning=!sessionRunning}) { Text(if(sessionRunning)"توقف زمان‌سنج" else if(sessionSeconds>0)"ادامه زمان‌سنج" else "شروع ست") }
+            Button(enabled=sessionSeconds==0 && !sessionRunning,onClick={if(setIndex<ex.sets.toIntOrNull()!!){setIndex++;sessionSeconds=60;sessionResting=true;sessionRunning=true}else{exerciseIndex++;setIndex=1;if(exerciseIndex>=exercises.size)sessionStage=2}}) { Text("ثبت پایان ست") }
+           } else {
+            Button(onClick={if(setIndex<ex.sets.toIntOrNull()!!){setIndex++;sessionSeconds=60;sessionResting=true;sessionRunning=true}else{exerciseIndex++;setIndex=1;if(exerciseIndex>=exercises.size)sessionStage=2}}) { Text("ست انجام شد؛ بعدی") }
            }
-           Icon(Icons.Default.Info,contentDescription="جزئیات حرکت",tint=Green)
+           TextButton(onClick={selectedExercise=ex}) { Text("آموزش اجرای حرکت") }
+          }
+          2 -> {
+           val cooldown=listOf("راه رفتن آرام و کاهش ضربان" to 60,"کشش سینه و جلوی شانه" to 30,"کشش پشت بازو" to 30,"کشش جلوی ران" to 30,"تنفس آرام" to 60)
+           Text("مرحله ۳ از ۳ · سردکردن",fontSize=20.sp,fontWeight=FontWeight.Bold)
+           Text("حرکت ${sessionIndex+1} از ${cooldown.size}",color=Muted)
+           Text(cooldown[sessionIndex].first,fontSize=19.sp,color=Green,fontWeight=FontWeight.SemiBold)
+           Text("%02d:%02d".format(sessionSeconds/60,sessionSeconds%60),fontSize=44.sp,fontWeight=FontWeight.Bold)
+           Button(onClick={if(sessionSeconds==0)sessionSeconds=cooldown[sessionIndex].second;sessionRunning=!sessionRunning}) { Text(if(sessionRunning)"توقف" else if(sessionSeconds>0)"ادامه" else "شروع زمان‌سنج") }
+           OutlinedButton(onClick={sessionRunning=false;sessionSeconds=0;if(sessionIndex<cooldown.lastIndex)sessionIndex++ else sessionStage=3}) { Text("حرکت بعدی") }
+          }
+          else -> {
+           Text("جلسه تمرینی کامل شد",fontSize=22.sp,color=Green,fontWeight=FontWeight.Bold)
+           Text("آفرین؛ چند دقیقه آرام باش، آب بنوش و برای ریکاوری تغذیه و خواب کافی داشته باش.",color=Muted)
+           Button(onClick={sessionActive=false;sessionStage=0;sessionIndex=0;exerciseIndex=0;setIndex=1;sessionSeconds=0;sessionRunning=false;sessionResting=false}) { Text("بازگشت به برنامه") }
           }
          }
         }
-        item { Text("هر حرکت را کنترل‌شده اجرا کن. درد تیز یا غیرعادی علامت توقف است.",color=Muted,fontSize=12.sp); Spacer(Modifier.height(12.dp)) }
+       }
+       TextButton(onClick={sessionActive=false;sessionRunning=false;sessionSeconds=0;sessionResting=false}) { Text("خروج از اجرای تمرین") }
+      } else {
+       Text("تقویم هفتگی تمرین",color=Muted,fontSize=13.sp)
+       Spacer(Modifier.height(8.dp))
+       Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        listOf("شنبه","دوشنبه","چهارشنبه").forEachIndexed { index,label ->
+         FilterChip(selected=day==index,onClick={day=index},label={Text(label,fontSize=12.sp)})
+        }
+       }
+       Spacer(Modifier.height(10.dp))
+       if(day<0) {
+        Card(colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(18.dp)) {
+         Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+          Icon(Icons.Default.SelfImprovement,contentDescription=null,tint=Green)
+          Text("امروز روز ریکاوریه",fontSize=20.sp,fontWeight=FontWeight.Bold)
+          Text("امروز تمرین مقاومتی برنامه‌ریزی نشده؛ پیاده‌روی سبک و ریکاوری کافی داشته باش.",color=Muted,fontSize=13.sp)
+          Text("جلسه بعدی: "+when(nextPlanDay){1->"دوشنبه · پا و میان‌تنه";2->"چهارشنبه · شانه و کل بدن";else->"شنبه · سینه و بازو"},color=Green,fontWeight=FontWeight.SemiBold)
+          Button(onClick={day=nextPlanDay}) { Text("مشاهده جلسه بعدی") }
+         }
+        }
+       } else {
+        Text(when(day){0->"شنبه · سینه و بازو";1->"دوشنبه · پا و میان‌تنه";else->"چهارشنبه · شانه و کل بدن"},color=Green,fontWeight=FontWeight.SemiBold,fontSize=18.sp)
+        Button(onClick={sessionActive=true;sessionStage=0;sessionIndex=0;exerciseIndex=0;setIndex=1;sessionSeconds=0;sessionRunning=false;sessionResting=false},modifier=Modifier.fillMaxWidth()) { Text("شروع اجرای هدایت‌شده تمرین") }
+        Text("اپ از گرم‌کردن تا تمرین اصلی و سردکردن، مرحله‌به‌مرحله راهنمایی‌ات می‌کند.",color=Muted,fontSize=12.sp)
+        LazyColumn(verticalArrangement=Arrangement.spacedBy(9.dp)) {
+         items(plans[day].second) { exercise ->
+          val key="$day:${exercise.name}"
+          Card(onClick={selectedExercise=exercise},colors=CardDefaults.cardColors(containerColor=SurfaceDark),shape=RoundedCornerShape(16.dp)) {
+           Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically) {
+            Checkbox(checked=key in checked,onCheckedChange={value->checked=if(value)checked+key else checked-key;prefs.edit().putStringSet("checked",checked).apply()})
+            Column(Modifier.weight(1f)) {
+             Text(exercise.name,fontWeight=FontWeight.SemiBold)
+             Text("${exercise.sets} ست · ${exercise.reps}",color=Green,fontSize=12.sp)
+             Text("آموزش و نکات اجرا ←",color=Muted,fontSize=11.sp)
+            }
+            Icon(Icons.Default.Info,contentDescription="جزئیات حرکت",tint=Green)
+           }
+          }
+         }
+        }
        }
       }
      }
